@@ -21,8 +21,9 @@ User provides a Jira id or asks to work a bug
   `live-cluster-readonly.md` (read-only logs/status) before
   mutating the cluster.
 - Setup / not-a-bug / no code change → `closeout-no-code.md`
-  (mark done, skip implement/patch/verify/forge, cleanup worktrees).
-- On any terminal done: `cleanup-worktree.md` then clear run state.
+  (mark done, skip implement/patch/verify/forge, full local cleanup).
+- On any terminal done: `cleanup-local.md` (includes
+  `cleanup-worktree.md`) then clear run state.
 - UT and cluster verify loops: `fix-iterate.md` (repeat until
   success; stuck same issue → ask user; new issue → inform and
   continue).
@@ -53,8 +54,8 @@ User provides a Jira id or asks to work a bug
 10. `check-ci.md` (trigger CI if missing; track build link)
 11. `address-comments.md` (loop until clean; write review learnings)
 12. `update-jira.md` (verify everything first)
-13. Terminal: `cleanup-worktree.md` →
-    `scripts/run_state.sh clear <ISSUE>`
+13. Terminal: `cleanup-local.md` (full local cleanup, including
+    `cleanup-worktree.md`) → `scripts/run_state.sh clear <ISSUE>`
 
 ## Start
 
@@ -83,5 +84,6 @@ Then open phase 1.
   self-code-review (unless explicit override after failure).
 - Decision briefings required before: heavy repro, implementation,
   and address-comments (see `decision-briefing.md`).
-- Worktrees created for the issue must be deleted when the task is
-  done (merged or no-code close).
+- Worktrees and issue-scoped local artifacts must be removed when
+  the task is done (merged or no-code close), using
+  `cleanup-local.md`.

@@ -5,7 +5,7 @@
 When analysis shows the Jira is a **setup issue**, misconfiguration,
 user error, or otherwise **does not need a code change**, stop the
 code path early, tell the user clearly, mark the run **done**, and
-clean up worktrees.
+clean up local artifacts.
 
 ## When to use
 
@@ -28,7 +28,8 @@ clean up worktrees.
    - Draft Jira comment + transition to **Done** (or agreed
      status) → yes/proceed → apply via MCP/CLI.
 5. Cleanup (mandatory):
-   - Follow `playbooks/cleanup-worktree.md`
+   - Follow `playbooks/cleanup-local.md` (full cleanup, including
+     `cleanup-worktree.md`)
    - `scripts/run_state.sh set <ISSUE> status=done outcome=no_code_change`
    - Then `scripts/run_state.sh clear <ISSUE>` after Jira update
      succeeds (or keep state if user wants to keep notes — ask).
@@ -36,9 +37,10 @@ clean up worktrees.
 ## Outputs
 
 - Classification + Jira update result
-- Worktree cleanup result
+- Local cleanup result (worktrees, branches, scratch/build paths,
+  run state)
 
 ## Done when
 
-User confirmed classification, Jira marked as agreed, worktrees
-removed, run closed.
+User confirmed classification, Jira marked as agreed, issue-scoped
+local artifacts removed, run closed.

@@ -49,8 +49,9 @@ Keep primary checkouts (`~/main`, etc.) clean. Prefer an isolated
 
 ## Cleanup
 
-On terminal done (merged / no-code close) remove the worktree per
-`playbooks/cleanup-worktree.md` and clear run state.
+On terminal done (merged / no-code close) run
+`playbooks/cleanup-local.md` (which uses
+`playbooks/cleanup-worktree.md`) and clear run state.
 
 ## Notes
 

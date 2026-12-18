@@ -23,7 +23,7 @@ here are the source of truth; harness adapters are thin pointers.
   Flow tree or `~/main`, and resolves the PC from
   `FLOW_PC_SSH_TARGET`, `FLOW_PC_IP`, or `pc.ssh_target` in the
   gitignored `config/user.local.yaml`; the `do_flow` alias is optional.
-- `seeds/` — imported skill content
+- `seeds/` — imported skill content, including `cleanup-local`
 - `adapters/` — Cursor / OpenCode / Claude wrappers
 - `~/agent-tmp` — scratch only (outside this repo)
 
@@ -34,3 +34,5 @@ here are the source of truth; harness adapters are thin pointers.
 - MCP if available, else CLI; nudge to install missing CLIs
 - No tokens or customer data in Jira/CR/PR/learnings
 - PC creds only in `learnings/runtime/secrets.local.yaml` (gitignored)
+- Use the `cleanup-local` skill to reconcile bugs closed/merged
+  outside the agent; terminal close also runs the same local cleanup

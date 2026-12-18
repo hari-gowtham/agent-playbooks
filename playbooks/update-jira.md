@@ -2,8 +2,8 @@
 
 ## Goal
 
-Update Jira only after verification (or no-code closeout); then
-cleanup worktrees and clear run state when the task is terminal.
+Update Jira only after verification (or no-code closeout); then run
+full local cleanup and clear run state when the task is terminal.
 
 ## Hard rules
 
@@ -11,7 +11,8 @@ cleanup worktrees and clear run state when the task is terminal.
 - Show exact proposed comment/transitions/links → wait for
   yes/proceed (phase gate).
 - Never paste tokens or customer data.
-- Terminal outcomes always run `cleanup-worktree.md`.
+- Terminal outcomes always run `cleanup-local.md`, which includes
+  `cleanup-worktree.md`.
 
 ## Steps
 
@@ -27,15 +28,17 @@ cleanup worktrees and clear run state when the task is terminal.
 4. Apply via MCP or request access / CLI.
 5. On terminal outcome (**merged**, or **Done** with no code, or
    user abandons with ack):
-   - `cleanup-worktree.md` (delete wb/git worktrees for this issue)
+   - `cleanup-local.md` (delete wb/git worktrees, per-issue branch,
+     scratch/build paths; includes `cleanup-worktree.md`)
    - `scripts/run_state.sh set <ISSUE> status=done`
    - `scripts/run_state.sh clear <ISSUE>`
 
 ## Outputs
 
 - What was written to Jira
-- Worktree cleanup + whether run state was cleared
+- Local cleanup + whether run state was cleared
 
 ## Done when
 
-Jira reflects agreed status, worktrees cleaned, run state handled.
+Jira reflects agreed status, issue-scoped local artifacts cleaned,
+run state handled.

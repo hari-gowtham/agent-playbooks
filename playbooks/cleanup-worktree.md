@@ -1,5 +1,10 @@
 # Cleanup worktrees / scratch for an issue
 
+Low-level worktree/`wb` removal reference. For full per-issue cleanup
+(merged check, run state, branches, scratch/build dirs), use
+`playbooks/cleanup-local.md` — the `cleanup-local` skill and terminal
+bug closeout both use it.
+
 ## Goal
 
 When a task is **done** (merged, or closed as no-code / setup),
@@ -9,6 +14,7 @@ delete any worktrees or issue-scoped work dirs created for it.
 
 **Always clean up on terminal outcomes** (merged, no-code close,
 abandoned with user ack). Do not leave orphan `wb` / git worktrees.
+Terminal flows must run `cleanup-local.md`, which includes this step.
 
 ## Discover what to remove
 

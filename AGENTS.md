@@ -48,9 +48,19 @@ seeing failures.
 
 If no code change is needed: tell the user, use
 `playbooks/closeout-no-code.md`, mark Jira Done as agreed, skip
-implement/patch/verify/forge, and **delete worktrees**
-(`cleanup-worktree.md`). Always clean worktrees when a task is
-done (merged or no-code close).
+implement/patch/verify/forge, and run full local cleanup
+(`cleanup-local.md`). Always clean worktrees and issue-scoped local
+artifacts when a task is done (merged or no-code close).
+
+## Local cleanup / reconciliation
+
+Use the `cleanup-local` skill (`seeds/cleanup-local/SKILL.md`,
+`playbooks/cleanup-local.md`) to clean per-bug run state, worktrees,
+branches, scratch, and build artifacts. Users may merge/close bugs
+directly without the agent: on demand, scan every `runs/*/state.yaml`,
+verify Gerrit/GitHub merge evidence, and clean only confirmed-done
+work. Terminal bug close and no-code close must run this same
+cleanup, not just worktree removal.
 
 ## Cluster fix loop
 
