@@ -33,7 +33,7 @@ act only according to their feedback.
 6. Prefer the smallest cleanup (e.g. named stale CRs) over broad
    resets.
 7. No tokens/customer data in Jira/learnings; redact under
-   `~/agent-tmp/<ISSUE>/cluster/`.
+   `<scratch_dir>/cluster/`.
 8. Cleanup does **not** replace the code fix; it only restores a
    usable setup while the fix proceeds (or after no-code close).
 
@@ -57,7 +57,7 @@ act only according to their feedback.
    gate in the same turn without their reply.
 6. On feedback:
    - **Approve:** run only the approved steps; re-verify leftovers
-     are gone; save `~/agent-tmp/<ISSUE>/cluster/unblock.md`.
+     are gone; save `<scratch_dir>/cluster/unblock.md`.
    - **Modify:** update the plan, show it again, wait again.
    - **Skip / defer:** record that; do not mutate.
 7. Continue to `implement-ut.md` (code path) or finish no-code
@@ -78,7 +78,7 @@ Plan to show the user first (do not run until they approve):
 - Blockers found or “none”
 - The plan that was shown to the user
 - User decision: approved / modified / skipped
-- Cleanup done only if approved; notes under agent-tmp
+- Cleanup done only if approved; notes under `scratch_dir`
 - Request **yes/proceed** to next phase (`implement-ut` or
   closeout completion)
 

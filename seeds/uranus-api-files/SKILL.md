@@ -54,7 +54,9 @@ Override them when the user specifies different credentials, or when targeting a
      -H "Accept: application/json" \
      "https://$PC_IP:9440/<api-path-from-spec>"
    ```
-For mutating calls, write the JSON body to a temp file and use `--data-binary @file.json`.
+For mutating calls, write the JSON body to a file under the bug's
+`scratch_dir` and use `--data-binary @<scratch_dir>/body.json`. Keep
+the file there for cleanup with the worktree; do not use `/tmp`.
 Do not copy these defaults into any file that gets committed to git or shared outside this UBVM.
 ## Safety
 - Treat live API calls as cluster-changing operations when the method is not `GET`.

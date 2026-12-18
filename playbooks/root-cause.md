@@ -32,7 +32,8 @@ no-repro gap.
    follow `live-cluster-readonly.md` (user access + read-only
    logs/status) before deep coding assumptions.
 2. Search for symbols/errors from Jira, available logs, and cluster
-   evidence (including anything already under `~/agent-tmp/<ISSUE>/`).
+   evidence (including anything already under the run's
+   `<scratch_dir>`).
 3. Follow `playbooks/code-search.md`: search the mapped local
    branch/clone first. For `main`, search the component branch even if
    another branch is checked out (`git -C <main_path> grep ... <branch>`),
@@ -54,7 +55,7 @@ no-repro gap.
    refute it. For race/timing, identify minimal instrumentation that makes
    the prediction testable.
 9. If about to change a shared API, check references first.
-10. Write short RCA in run notes / `~/agent-tmp/<ISSUE>/rca.md` including:
+10. Write short RCA in run notes / `<scratch_dir>/rca.md` including:
     all hypotheses considered, the user-selected hypothesis and why,
     evidence chain from Jira/logs/code, files/code paths, and the repro
     prediction / instrumentation that will test it.

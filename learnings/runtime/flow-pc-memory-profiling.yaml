@@ -75,4 +75,4 @@ workflow:
       SIGTERM to Flow did not auto-restart it; service_monitor exited after
       child status 0. Restore the intended launcher first, then run
       /home/nutanix/cluster/bin/cluster start and verify the replacement PID.
-evidence: ~/agent-tmp/ENG-997913/master-pc-instrumentation/
+evidence: <scratch_dir>/master-pc-instrumentation/

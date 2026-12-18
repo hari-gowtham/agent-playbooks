@@ -19,15 +19,16 @@ Terminal flows must run `cleanup-local.md`, which includes this step.
 ## Discover what to remove
 
 1. Read `runs/<ISSUE>/state.yaml` for `worktree_path`, `workspace`,
-   `wb_work_name`, `notes`.
+   `scratch_dir`, `wb_work_name`, `notes`.
 2. Common patterns:
    - AHV: `wb create work/<JIRA-KEY>` under `~/ahv` → remove that
      work entry (prefer `wb` remove/delete if documented; else
      `git worktree list` + `git worktree remove` after confirm).
    - Plain git: `git worktree list` for paths containing the Jira
      key.
-   - Scratch: `~/agent-tmp/<ISSUE>/` (safe to delete after evidence
-     is no longer needed; ask if unsure).
+   - Scratch: `<worktree_path>/.agent-tmp/<ISSUE>/` (removed with
+     the worktree) and the no-worktree fallback
+     `~/agent-tmp/<ISSUE>/`.
 
 ## Steps
 

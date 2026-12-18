@@ -12,7 +12,10 @@ User provides a Jira id or asks to work a bug
   **yes/proceed via `question` tool** — call `question` with `yes/proceed` option and do NOT continue until user answers. No silent auto-continue.
 - Ask immediately when blocked via `question` tool; never guess.
 - Persist state in `runs/<ISSUE>/` via `scripts/run_state.sh`.
-- Scratch only in `~/agent-tmp`.
+- Scratch/temp files/scripts/downloads only in the bug worktree's
+  `.agent-tmp/<ISSUE>/` (`scratch_dir` in run state). Set
+  `TMPDIR=<scratch_dir>` so tools do not write to `/tmp`. Use
+  `~/agent-tmp/<ISSUE>/` only when no worktree exists.
 - No tokens or customer data in outputs.
 - At planning forks use `decision-briefing.md`: gist of what exists,
   how the fix would change it, and **options** so the user chooses.

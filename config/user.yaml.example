@@ -7,7 +7,9 @@ user:
 
 workspace:
   parent: "~/"
-  scratch: "~/agent-tmp"
+  # Bug scratch lives inside the issue worktree so cleanup removes it.
+  scratch: "<worktree>/.agent-tmp/<ISSUE>"
+  scratch_fallback: "~/agent-tmp/<ISSUE>"
   playbooks: "~/agent-playbooks"
 
 pc:
@@ -33,4 +35,5 @@ tools:
 safety:
   never_commit_secrets: true
   never_paste_tokens_or_customer_data: true
-  scratch_only: "~/agent-tmp"
+  # No bug temp files in /tmp, ~/Downloads, $HOME, or repo root.
+  scratch_only: "<worktree>/.agent-tmp/<ISSUE>"

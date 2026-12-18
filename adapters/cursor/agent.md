@@ -20,4 +20,7 @@ Mandatory:
   before patch-deploy
 - Review flows: read/update `learnings/review/comments-catalog.*`
 - State in `runs/<ISSUE>/`
-- Scratch in `~/agent-tmp`
+- Scratch/temp files in the bug worktree's `.agent-tmp/<ISSUE>/`
+  (`scratch_dir` in run state), not `/tmp`, `~/Downloads`, `$HOME`,
+  or the repo root; `~/agent-tmp/<ISSUE>/` is only the no-worktree
+  fallback

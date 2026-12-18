@@ -60,10 +60,10 @@ the RCA, return to `root-cause.md` and revise it.
    - Confirm before mutating API calls
    - Do not commit or paste passwords / customer data
 7. Execute the **chosen** repro plan end-to-end (trigger → observable symptom → evidence). For race/timing: apply minimal instrumentation first, then trigger.
-8. Capture evidence in `~/agent-tmp/<ISSUE>/repro/` and
-   `~/agent-tmp/<ISSUE>/cluster/` as applicable. Redact secrets/
-   customer data. Evidence must be sufficient to confirm or refute the
-   RCA's predicted code path → symptom.
+8. Capture evidence in `<scratch_dir>/repro/` and
+   `<scratch_dir>/cluster/` as applicable. Redact secrets/customer
+   data. Evidence must be sufficient to confirm or refute the RCA's
+   predicted code path → symptom.
 9. Compare the result with the RCA:
    - **Matches:** record that the RCA is repro-confirmed.
    - **Contradicts:** record the mismatch and return to `root-cause.md`

@@ -4,8 +4,9 @@
 
 Remove the local state created to work on a bug:
 `runs/<ISSUE>/state.yaml`, git / `wb` worktrees, per-issue local
-branches, `~/agent-tmp/<ISSUE>*`, and `~/tmp/<ISSUE>*` scratch, build
-output, logs, and archives.
+branches, the worktree's `.agent-tmp/<ISSUE>/` scratch, the
+no-worktree fallback `~/agent-tmp/<ISSUE>*`, and `~/tmp/<ISSUE>*`
+scratch/build output/logs/archives.
 
 Use this playbook in two ways:
 
@@ -20,8 +21,11 @@ Use this playbook in two ways:
 - Never clean from Jira status alone. For code work require Gerrit /
   GitHub **merged** evidence, or an explicit user ack that unmerged
   work is abandoned/no-code.
-- Always show the exact issue → evidence → paths/branches list and get
-  **yes/proceed** before deleting. No silent cleanup.
+- Interactive runs: show the exact issue → evidence →
+  paths/branches list and get **yes/proceed** before deleting. No
+  silent cleanup. The unattended cron runner is the only exception:
+  it logs the evidence and paths instead of prompting, and it is
+  pre-authorized only for changes proven merged.
 - Never force-remove a dirty worktree or delete an unmerged branch
   without explicit ack. Prefer `git worktree remove` and
   `git branch -d`.
@@ -44,7 +48,8 @@ done
 ```
 
 Collect per issue: `status`, `outcome`, `branch`, `workspace`,
-`worktree_path`, `wb_work_name`, `cr_or_pr_url`, `notes`.
+`worktree_path`, `scratch_dir`, `wb_work_name`, `cr_or_pr_url`,
+`notes`.
 
 List worktrees for every mapped repo that exists. Resolve paths from
 `config/project-map.local.yaml` first, then `config/project-map.yaml`,
@@ -113,11 +118,16 @@ For each eligible issue, map exactly what will be removed:
   shown for each removed worktree by `git worktree list` (never a
   base branch such as `flow-master`, `networking-master`,
   `ntnxdb-master`, or `main`)
-- Issue-scoped `~/agent-tmp/<ISSUE>*` and `~/tmp/<ISSUE>*` paths,
-  including logs/JSON/archives and build output; worktree contents
-  disappear with the worktree. Include only paths mapped to this
-  issue; list other prefix matches separately and leave them alone
-  unless the user assigns them here
+- The worktree's `.agent-tmp/<ISSUE>/` scratch (including repro
+  logs, helper scripts, downloads, JSON/kubeconfigs, and
+  `TMPDIR` output), which is removed with the worktree. Ensure
+  `.agent-tmp/` is in the repo's local `info/exclude` so it does not
+  block removal.
+- The no-worktree fallback `~/agent-tmp/<ISSUE>*` and any
+  `~/tmp/<ISSUE>*` paths, including logs/JSON/archives and build
+  output. Include only paths mapped to this issue; list other prefix
+  matches separately and leave them alone unless the user assigns them
+  here
 - `runs/<ISSUE>/`
 
 Present a table: issue, merged/closed evidence, worktrees, branch,
@@ -132,8 +142,13 @@ For each approved issue:
    documented `wb` remove/delete for `work/<ISSUE>`. If unavailable,
    fall back to `git -C ~/ahv worktree remove <path>` after confirming
    the path.
-2. **Plain git worktree**:
+2. **Plain git worktree** (the `.agent-tmp/` scratch is ignored and
+   disappears with the worktree):
    ```bash
+   git_dir="$(git -C <primary_repo> rev-parse --git-common-dir)"
+   case "$git_dir" in /*) ;; *) git_dir="<primary_repo>/$git_dir" ;; esac
+   grep -qxF '.agent-tmp/' "$git_dir/info/exclude" || \
+     printf '%s\n' '.agent-tmp/' >> "$git_dir/info/exclude"
    git -C <primary_repo> worktree remove <worktree_path>
    ```
    Stop and ask if it is dirty or removal fails. Do not use `--force`
@@ -160,6 +175,68 @@ For each approved issue:
 - Report: cleaned issues with evidence, and retained issues with the
   reason (open CR, unmerged, unknown status, dirty worktree, user
   skipped).
+
+## 6. Unattended cron / storage-pressure mode
+
+`scripts/cleanup_local_cron.sh` is the non-interactive runner for the
+steps above. It exists so a developer machine can reconcile bugs that
+were merged/closed outside the agent and react when local storage is
+under pressure. Interactive and cron modes use the same safety rules:
+
+- Only changes proven `MERGED` on Gerrit/GitHub are eligible.
+- No Jira-only, abandoned, no-code, open, ambiguous, or unknown changes
+  are auto-cleaned.
+- Worktree removal and branch deletion are never forced. A dirty or
+  locked worktree stops that issue's cleanup.
+- Logs show the evidence and every path/branch acted on; no prompt is
+  issued from cron.
+
+Install the nightly entry (2:17 AM by default; it preserves existing
+crontab entries):
+
+```bash
+cd ~/agent-playbooks
+scripts/install_cleanup_cron.sh
+```
+
+Default behavior:
+
+- `--auto` runs once nightly; it checks storage and reconciles all
+  runs at most once per `AGENT_CLEANUP_RECONCILE_INTERVAL_HOURS` (24,
+  meaning once per calendar day).
+- Storage pressure means any `AGENT_CLEANUP_CHECK_PATHS` filesystem
+  is above `AGENT_CLEANUP_MAX_USED_PCT` (90) **or** has less than
+  `AGENT_CLEANUP_MIN_FREE_GB` (20) free. Defaults check `$HOME`.
+- On pressure, it runs the same safe reconcile immediately. If
+  pressure remains, it writes
+  `~/.local/state/agent-playbooks/storage-pressure.alert` with the
+  top local consumers and the latest cleanup log. It does not delete
+  unmerged work or shared caches just to make the alert go away.
+
+Overrides: copy `config/cleanup.env.example` to
+`config/cleanup.local.env` (gitignored). For example:
+
+```bash
+AGENT_CLEANUP_MAX_USED_PCT=85
+AGENT_CLEANUP_MIN_FREE_GB=30
+AGENT_CLEANUP_CHECK_PATHS="/home /mnt/build"
+AGENT_CLEANUP_RECONCILE_INTERVAL_HOURS=12
+```
+
+Useful commands:
+
+```bash
+scripts/cleanup_local_cron.sh --reconcile --dry-run
+scripts/cleanup_local_cron.sh --reconcile
+scripts/cleanup_local_cron.sh --pressure-check --dry-run
+scripts/cleanup_local_cron.sh --auto
+scripts/install_cleanup_cron.sh --schedule '17 * * * *' --dry-run
+scripts/install_cleanup_cron.sh --uninstall
+```
+
+Cron state lives in `~/.local/state/agent-playbooks/`:
+`cleanup-cron.log`, `cleanup-cron.out`, `cleanup-cron.lock`,
+`last-reconcile.epoch`, and `storage-pressure.alert`.
 
 ## Relationship to other cleanup docs
 

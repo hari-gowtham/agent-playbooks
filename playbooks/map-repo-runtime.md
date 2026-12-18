@@ -44,7 +44,7 @@ Map the bug to component, repo/branch, forge, workspace, and runtime.
 8. Try isolated worktree (prefer, do not dirty primary checkout):
    - For `ahv` / `ahv-nutanix-network-stats`: use `wb` workflow
      (`learnings/misc/ahv-wb-tool.*`): `wb create work/<ISSUE>` and
-     record `wb_work_name` + `worktree_path`.
+     record `wb_work_name`, `worktree_path`, and `scratch_dir`.
    - For `main` (flow-master / networking-master / ntnxdb-master) and
      other plain-git repos: **try** `git worktree` if available:
      ```bash
@@ -54,13 +54,18 @@ Map the bug to component, repo/branch, forge, workspace, and runtime.
      ```
      On success: set `workspace` and `worktree_path` to
      `~/tmp/<ISSUE>` (the worktree), keep primary checkout on its
-     base branch. On failure (worktree unsupported, path occupied,
-     branch exists): **ask** user, fall back to primary path with
-     `worktree_path=""` and note the reason in `state.yaml:notes`.
+     base branch, and initialize `scratch_dir` at
+     `~/tmp/<ISSUE>/.agent-tmp/<ISSUE>` with `.agent-tmp/` added to
+     the repo's local git exclude (see `create-worktree.md`). On
+     failure (worktree unsupported, path occupied, branch exists):
+     **ask** user, fall back to primary path with
+     `worktree_path=""`, use `~/agent-tmp/<ISSUE>` as `scratch_dir`,
+     and note the reason in `state.yaml:notes`.
    - For single-repo github (adonis, fcs, etc.): same `git worktree`
      try with `origin/<default_branch>` as base.
 9. Update run state (`component`, `repo`, `branch`, `forge`,
-   `runtime`, `workspace`, `worktree_path`, `wb_work_name`).
+   `runtime`, `workspace`, `worktree_path`, `scratch_dir`,
+   `wb_work_name`).
 
 ## Outputs
 

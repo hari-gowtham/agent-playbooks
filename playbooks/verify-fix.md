@@ -16,8 +16,9 @@ the repro gap was explicitly accepted) — but note the gap.
 
 1. Prefer **end-to-end** repeat of the `reproduce.md` path when one exists (same trigger → symptom check). If end-to-end on the live target is unavailable and the RCA was already repro-confirmed (or the repro gap was explicitly accepted), **RCA-based verification** is allowed: verify that the fix addresses the traced code path / log-derived causal chain and that the repro predictor now predicts “fixed.”
 2. Compare before/after behavior.
-3. Collect short verification notes under
-   `~/agent-tmp/<ISSUE>/verify/` (redact secrets). Note whether verification was end-to-end or RCA-based and why.
+3. Collect short verification notes under `<scratch_dir>/verify/`
+   (redact secrets). Note whether verification was end-to-end or
+   RCA-based and why.
 4. If **failed**:
    - Investigate why (logs/status; read-only first)
    - Inform the user of the failure signature

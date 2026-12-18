@@ -25,3 +25,10 @@ Safety:
   without explicit ack.
 - Terminal cleanup from `orchestrate-bug.md`, `closeout-no-code.md`,
   and `update-jira.md` uses this same playbook.
+
+An unattended cron runner (`scripts/cleanup_local_cron.sh`, installed
+by `scripts/install_cleanup_cron.sh`) uses the same playbook without
+prompting. It is pre-authorized only for Gerrit/GitHub **merged**
+changes, logs its decisions, and leaves every unmerged/ambiguous case
+alone. It runs daily and when local storage crosses the configured
+pressure thresholds (`config/cleanup.env.example`).

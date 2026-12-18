@@ -7,6 +7,7 @@ config/user.local.yaml
 config/project-map.local.yaml
 config/secrets.yaml
 config/mcp.local.json
+config/cleanup.local.env
 # Allow tracked examples:
 !learnings/**/*.example
 !learnings/**/*.yaml.example

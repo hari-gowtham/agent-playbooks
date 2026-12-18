@@ -13,8 +13,12 @@ Keep primary checkouts (`~/main`, etc.) clean. Prefer an isolated
 
 ## Try worktree, fall back with note
 
-1. Read `runs/<ISSUE>/state.yaml` (`workspace`, `worktree_path`, `wb_work_name`).
-2. If `worktree_path` already set and `git worktree list` shows it: reuse it.
+1. Read `runs/<ISSUE>/state.yaml` (`workspace`, `worktree_path`,
+   `scratch_dir`, `wb_work_name`).
+2. If `worktree_path` already set and `git worktree list` shows it:
+   reuse it, but ensure its `.agent-tmp/<ISSUE>` scratch dir and the
+   repo local `.agent-tmp/` exclude exist (step 5) before writing
+   temp files.
 3. Determine primary path + base branch. Resolve each repo through
    `config/project-map.local.yaml` (`repositories.<repo>.path`) first,
    then fall back to `config/project-map.yaml` (`local_path`).
@@ -35,20 +39,44 @@ Keep primary checkouts (`~/main`, etc.) clean. Prefer an isolated
    git -C <primary_path> worktree list  # confirm
    ```
 5. On **success**:
+   - Create the bug scratch dir inside the worktree:
+     `~/tmp/<ISSUE>/.agent-tmp/<ISSUE>`.
+   - Add `.agent-tmp/` to the repo's local git exclude so temporary
+     files do not make the worktree dirty. Cleanup removes the
+     scratch with the worktree.
+   - Record `workspace`, `worktree_path`, and `scratch_dir`:
    ```bash
-   scripts/run_state.sh set <ISSUE> workspace=~/tmp/<ISSUE> worktree_path=~/tmp/<ISSUE>
+   mkdir -p ~/tmp/<ISSUE>/.agent-tmp/<ISSUE>
+   git_dir="$(git -C <primary_path> rev-parse --git-common-dir)"
+   case "$git_dir" in /*) ;; *) git_dir="<primary_path>/$git_dir" ;; esac
+   grep -qxF '.agent-tmp/' "$git_dir/info/exclude" || \
+     printf '%s\n' '.agent-tmp/' >> "$git_dir/info/exclude"
+   scripts/run_state.sh set <ISSUE> \
+     workspace=~/tmp/<ISSUE> \
+     worktree_path=~/tmp/<ISSUE> \
+     scratch_dir=~/tmp/<ISSUE>/.agent-tmp/<ISSUE>
    ```
-   All later edits/builds/tests run under `~/tmp/<ISSUE>`.
+   All later edits/builds/tests run under `~/tmp/<ISSUE>`. All
+   temporary files, helper scripts, and downloads go under
+   `scratch_dir`, never in the source tree or `/tmp`.
 6. On **failure** (unsupported, path occupied, branch exists, permission):
    - Do **not** block the bug flow.
    - Ask the user: proceed in primary checkout or clean up and retry?
    - Fall back: keep `workspace` as primary path, leave
-     `worktree_path=""`, and append reason to `notes`:
+     `worktree_path=""`, use `~/agent-tmp/<ISSUE>` as `scratch_dir`,
+     and append reason to `notes`:
      ```bash
-     scripts/run_state.sh set <ISSUE> notes="worktree unavailable: <reason>; using primary"
+     mkdir -p ~/agent-tmp/<ISSUE>
+     scripts/run_state.sh set <ISSUE> \
+       scratch_dir=~/agent-tmp/<ISSUE> \
+       notes="worktree unavailable: <reason>; using primary"
      ```
 7. Record outcome in run notes; subsequent phases use whatever
-   `workspace`/`worktree_path` were set.
+   `workspace`/`worktree_path`/`scratch_dir` were set. For `wb` work
+   branches, use `<worktree_path>/.agent-tmp/<ISSUE>` as
+   `scratch_dir`; when `wb` works directly in `~/ahv`, use
+   `~/ahv/.agent-tmp/<ISSUE>` and add `.agent-tmp/` to
+   `~/ahv/.git/info/exclude`.
 
 ## Cleanup
 

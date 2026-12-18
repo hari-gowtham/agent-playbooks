@@ -13,7 +13,7 @@ must:
 steps:
   - Re-check leftovers read-only
   - Brief plan → wait for user feedback
-  - On approve: minimal cleanup; verify; note agent-tmp
+  - On approve: minimal cleanup; verify; note under scratch_dir
   - On skip: note and continue without mutation
 examples:
   flow_cni:

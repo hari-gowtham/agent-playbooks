@@ -36,7 +36,18 @@ You are running the portable bug-work system in
 9. Before install/patch/unknown build: read `learnings/`.
 10. After successful new discovery: write learning YAML+md and run
     `scripts/commit_learning.sh` (never commit secrets).
-11. Scratch files only under `~/agent-tmp`.
+11. Temporary files, helper scripts, and downloads live in the
+    bug's worktree at `.agent-tmp/<ISSUE>/` (the run's `scratch_dir`)
+    and stay there until cleanup. This includes repro logs, JSON
+    payloads, kubeconfigs, archives, helper scripts, and `mktemp`
+    output. Set `TMPDIR=<scratch_dir>` for commands that would
+    otherwise write to `/tmp`. Never use `/tmp`, `~/Downloads`,
+    `$HOME`, or the repo root for bug scratch. If no worktree exists,
+    fall back to `~/agent-tmp/<ISSUE>/` and record it in
+    `scratch_dir`. If `scratch_dir` is empty or missing, create it
+    under the worktree and add `.agent-tmp/` to the repo local
+    `info/exclude` before writing any temp file (see
+    `playbooks/create-worktree.md`).
 
 ## Implement gate
 
@@ -64,6 +75,17 @@ directly without the agent: on demand, scan every `runs/*/state.yaml`,
 verify Gerrit/GitHub merge evidence, and clean only confirmed-done
 work. Terminal bug close and no-code close must run this same
 cleanup, not just worktree removal.
+
+For unattended reconciliation, install the cron runner with
+`scripts/install_cleanup_cron.sh`. It runs
+`scripts/cleanup_local_cron.sh --auto` once nightly (2:17 AM by
+default), scans local runs daily,
+and also runs the same safe cleanup when a checked filesystem crosses
+its storage-pressure limits (defaults: >90% used or <20 GiB free).
+Cron mode never prompts and never cleans anything without Gerrit/GitHub
+**merged** evidence; it logs decisions instead. Overrides live in
+gitignored `config/cleanup.local.env` (template:
+`config/cleanup.env.example`).
 
 ## Cluster fix loop
 

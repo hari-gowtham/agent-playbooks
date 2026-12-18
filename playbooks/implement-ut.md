@@ -35,7 +35,8 @@ unless the user explicitly overrides **after** seeing the failure.
    work branches / submodule checkout. Record `worktree_path` /
    `wb_work_name` in run state when created.
    Verify isolated worktree if available (do not dirty primary):
-   - Read `runs/<ISSUE>/state.yaml` (`workspace`, `worktree_path`).
+   - Read `runs/<ISSUE>/state.yaml` (`workspace`, `worktree_path`,
+     `scratch_dir`).
    - If `worktree_path` is empty and repo supports `git worktree`:
      **try** to create it now (see `playbooks/create-worktree.md` or
      `map-repo-runtime.md:8`); on success update state and continue
@@ -50,14 +51,15 @@ unless the user explicitly overrides **after** seeing the failure.
 7. Before editing: short refresh of the briefing gist —
    what exists vs what we will change (files/behavior).
 8. Implement the fix in the mapped `workspace` (the worktree at
-   `worktree_path` when available; otherwise the primary checkout —
-   not `agent-tmp`).
+   `worktree_path` when available; otherwise the primary checkout).
+   Keep all temporary files/scripts/downloads under the run's
+   `scratch_dir`, never in the source tree itself.
 9. Enforce ≤80 cols, no trailing whitespace, Python f-string logs.
 10. **UT loop** (`fix-iterate.md`): run → on fail fix → re-run
     until success. Same failure stuck → ask user. New failure after
     a fix → inform user and continue.
 11. Record test command + pass evidence in run notes /
-    `~/agent-tmp/<ISSUE>/ut.log` (no secrets).
+    `<scratch_dir>/ut.log` (no secrets).
 12. Next phase: **self-code-review** (prefer that agent).
 
 ## Outputs

@@ -42,5 +42,5 @@ unless they say stop.
 
 ## Evidence
 
-Keep short attempt notes under `~/agent-tmp/<ISSUE>/iterate/`
-(commands, failure signature, what changed). Redact secrets.
+Keep short attempt notes under `<scratch_dir>/iterate/` (commands,
+failure signature, what changed). Redact secrets.

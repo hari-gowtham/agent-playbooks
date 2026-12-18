@@ -1,7 +1,7 @@
 name: live-cluster-readonly
 mode: read_only_until_user_allows_mutation
 require_user_access_ack: true
-evidence_dir: ~/agent-tmp/<ISSUE>/cluster/
+evidence_dir: <scratch_dir>/cluster/
 allowed_examples:
   - ssh hostname/uptime
   - kubectl get/describe/logs (no apply/delete/edit)

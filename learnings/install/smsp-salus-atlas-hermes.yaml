@@ -43,8 +43,8 @@ components:
       workdir: "<salus-source-directory>"
       command: >-
         CGO_ENABLED=0 GOOS=linux GOARCH=amd64
-        go build -trimpath -ldflags="-w -s" -o /tmp/flow-salus .
-      output: /tmp/flow-salus
+        go build -trimpath -ldflags="-w -s" -o <scratch_dir>/flow-salus .
+      output: <scratch_dir>/flow-salus
     staged_binary: /home/nutanix/flow-salus
     container_binary: /home/nutanix/bin/flow-salus
     copy_to_nodes: all

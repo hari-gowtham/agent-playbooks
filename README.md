@@ -114,7 +114,9 @@ Follow `playbooks/orchestrate-bug.md`: one phase at a time, with
   gitignored `config/user.local.yaml`; the `do_flow` alias is optional.
 - `seeds/` — imported skill content, including `cleanup-local`
 - `adapters/` — Cursor / OpenCode / Claude wrappers
-- `~/agent-tmp` — scratch only (outside this repo)
+- Bug scratch lives in `<worktree>/.agent-tmp/<ISSUE>/` so cleanup
+  removes it with the worktree; `~/agent-tmp/<ISSUE>/` is only the
+  no-worktree fallback
 
 ## Interaction rules
 
@@ -124,4 +126,6 @@ Follow `playbooks/orchestrate-bug.md`: one phase at a time, with
 - No tokens or customer data in Jira/CR/PR/learnings
 - PC creds only in `learnings/runtime/secrets.local.yaml` (gitignored)
 - Use the `cleanup-local` skill to reconcile bugs closed/merged
-  outside the agent; terminal close also runs the same local cleanup
+  outside the agent; terminal close also runs the same local cleanup.
+  `scripts/install_cleanup_cron.sh` installs a nightly safe reconciler
+  with storage-pressure thresholds

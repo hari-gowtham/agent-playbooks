@@ -20,7 +20,7 @@ collect logs/status needed to debug — before mutating anything.
 2. Stay **read-only** until the user explicitly allows mutations
    (install, restart, entity create/delete, config write).
 3. Never paste tokens, passwords, or customer data into Jira/CR/
-   learnings. Redact evidence under `~/agent-tmp/<ISSUE>/cluster/`.
+   learnings. Redact evidence under `<scratch_dir>/cluster/`.
 4. Prefer commands that only read: logs, `kubectl get/describe`,
    status CLIs, config dumps that do not change state.
 
@@ -56,8 +56,7 @@ Capture what the bug needs; skip irrelevant items. Typical set:
   `logs`/`get events`; avoid `apply`/`delete`/`edit`
 - For PC CMSP: process/log paths from learnings or user guidance
 
-Save summaries + redacted snippets under
-`~/agent-tmp/<ISSUE>/cluster/`.
+Save summaries + redacted snippets under `<scratch_dir>/cluster/`.
 
 ## After collection
 

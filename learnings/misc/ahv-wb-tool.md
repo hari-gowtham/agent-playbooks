@@ -43,8 +43,8 @@ block the workflow.
 
 When the Jira task is done (merged or no-code close), remove the
 `wb` work entry / git worktree for that issue. Record
-`wb_work_name` / `worktree_path` in run state when creating, and
-follow `playbooks/cleanup-local.md` on closeout (it uses
+`wb_work_name`, `worktree_path`, and `scratch_dir` in run state when
+creating, and follow `playbooks/cleanup-local.md` on closeout (it uses
 `playbooks/cleanup-worktree.md`). Prefer the `wb` documented
 remove/delete for `work/<JIRA-KEY>`; confirm with
 `git worktree list` afterward.

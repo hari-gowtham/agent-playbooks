@@ -16,7 +16,7 @@ The live PC cgroup limit was `1.5 GiB`.
 
 The test was aborted, the original launcher checksum was restored, and
 `cluster start` recovered Flow with no cgroup OOM. Temporary files were
-archived under `~/agent-tmp/ENG-997913/master-pc-instrumentation/` and
+archived under the run's `<scratch_dir>/master-pc-instrumentation/` and
 removed from the PC.
 
 Do not repeat full-startup tracing on a live Flow process or use the
@@ -74,5 +74,5 @@ keep native/tracer overhead separate.
 The run was rolled back to the original launcher checksum and 1.5 GiB cgroup.
 `cluster start` produced healthy Python Flow PID `1842816` at `250320 KiB`
 VmRSS with `oom_kill=0`. Evidence is under
-`~/agent-tmp/ENG-997913/master-pc-instrumentation/remote-evidence-run-002/`;
+`<scratch_dir>/master-pc-instrumentation/remote-evidence-run-002/`;
 remote scratch was removed.

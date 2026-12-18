@@ -21,7 +21,10 @@ ssh nutanix@<PC_IP> "/usr/local/nutanix/bin/python3 /tmp/decode_kubeconfig_from_
 # docker exec flow-service python3 /tmp/decode_kubeconfig_from_idf.py --out-dir /tmp/flow_kubeconfigs
 ```
 
-Output: `/tmp/flow_kubeconfigs/kubeconfig-<name>-<uuid>.yaml` (0600, pretty-printed YAML). Copy to bastion/local, then `KUBECONFIG=<path> kubectl get nodes` to verify.
+Output on the PC: `/tmp/flow_kubeconfigs/kubeconfig-<name>-<uuid>.yaml`
+(0600, pretty-printed YAML). Copy it to the bastion and to
+`<scratch_dir>/flow_kubeconfigs/` on the local machine, then
+`KUBECONFIG=<path> kubectl get nodes` to verify.
 
 **Note:** Decrypt of production-mode rows only works on the PC (or inside `flow-service` container with the key mount).
 

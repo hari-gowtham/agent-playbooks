@@ -46,13 +46,13 @@ On the build machine, in the Salus source directory:
 ```bash
 cd <salus-source-directory>
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-  go build -trimpath -ldflags="-w -s" -o /tmp/flow-salus .
+  go build -trimpath -ldflags="-w -s" -o <scratch_dir>/flow-salus .
 ```
 
 ### 2. Copy binary to SMSP nodes
 
-Copy `/tmp/flow-salus` to SMSP first if the build ran elsewhere, then
-from SMSP:
+Copy `<scratch_dir>/flow-salus` to SMSP `/tmp/flow-salus` first if
+the build ran elsewhere, then from SMSP:
 
 ```bash
 export PATH=<mspctl-path>:$PATH
