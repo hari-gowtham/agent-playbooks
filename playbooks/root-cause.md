@@ -35,7 +35,7 @@ no-repro gap.
    evidence (including anything already under `~/agent-tmp/<ISSUE>/`).
 3. Follow `playbooks/code-search.md`: search the mapped local
    branch/clone first. For `main`, search the component branch even if
-   another branch is checked out (`git -C ~/main grep ... <branch>`),
+   another branch is checked out (`git -C <main_path> grep ... <branch>`),
    then other mapped local clones. Use Sourcegraph only when those
    local searches have no useful hit or the code is not cloned locally.
 4. Check prior fixes in local git history first; use Sourcegraph

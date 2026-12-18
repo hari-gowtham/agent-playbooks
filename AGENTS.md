@@ -5,10 +5,13 @@ You are running the portable bug-work system in
 
 ## On every bug task
 
-1. Read `config/project-map.yaml` and `config/user.local.yaml` (when
-   present). For PC work, prefer a Jira/user-provided target for the
-   task, then fall back to `pc.ssh_target` from the user config. If
-   neither exists, ask the user. Never assume a default PC IP.
+1. Read `config/project-map.yaml`, `config/project-map.local.yaml` (when
+   present), and `config/user.local.yaml` (when present). For each repo,
+   use `repositories.<repo>.path` from the machine-local map when set;
+   otherwise use the mapped `local_path`. For PC work, prefer a
+   Jira/user-provided target for the task, then fall back to
+   `pc.ssh_target` from the user config. If neither exists, ask the
+   user. Never assume a default PC IP.
 2. Read `learnings/misc/coding-standards.*`,
    `learnings/build/flow-style.*`,
    `learnings/install/flow-do_flow.*` when relevant.
@@ -91,9 +94,10 @@ agent) before patch-deploy. Feed new lessons into the review catalog.
 
 Local first, Sourcegraph fallback: follow
 `playbooks/code-search.md`. Most components are branches of the single
-`main` repo at `~/main` (`flow-master`, `networking-master`,
-`ntnxdb-master`), not separate repos. Other repos and their local paths
-are in `config/project-map.yaml`. Search the mapped local
+`main` repo (`flow-master`, `networking-master`, `ntnxdb-master`), not
+separate repos. Other repos and their default paths are in
+`config/project-map.yaml`; machine-specific paths are in
+`config/project-map.local.yaml`. Search the mapped local
 branches/clones before Sourcegraph.
 
 ## Tools / MCP

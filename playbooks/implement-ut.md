@@ -44,7 +44,7 @@ unless the user explicitly overrides **after** seeing the failure.
 5. If no build learning fits: inspect Makefile/README/`pom.xml`,
    propose commands; after success write learning +
    `scripts/commit_learning.sh`.
-6. For Flow/Atlas/IDF (`~/main` / xgear trees):
+6. For Flow/Atlas/IDF (the resolved `main` checkout / xgear trees):
    - build: `xgear make -j12` only
    - test: `xgear make test ARGS="-V -R <testcase>"` only
 7. Before editing: short refresh of the briefing gist —

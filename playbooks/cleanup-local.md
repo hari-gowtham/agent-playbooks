@@ -46,14 +46,14 @@ done
 Collect per issue: `status`, `outcome`, `branch`, `workspace`,
 `worktree_path`, `wb_work_name`, `cr_or_pr_url`, `notes`.
 
-List worktrees for every mapped repo that exists (at minimum `~/main`;
-add `~/ahv`, standalone clones from `config/project-map.yaml`, and any
-repo referenced by a run state):
+List worktrees for every mapped repo that exists. Resolve paths from
+`config/project-map.local.yaml` first, then `config/project-map.yaml`,
+plus any repo referenced by a run state:
 
 ```bash
-git -C ~/main worktree list --porcelain
-git -C ~/ahv worktree list --porcelain 2>/dev/null || true
-# repeat for each existing project-map local_path / run-state repo
+git -C <main_path> worktree list --porcelain
+git -C <ahv_path> worktree list --porcelain 2>/dev/null || true
+# repeat for each existing mapped repo / run-state repo
 ```
 
 For each issue also look for issue-scoped dirs/files, including

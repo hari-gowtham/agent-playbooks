@@ -37,7 +37,7 @@ usage() {
   cat <<'EOF'
 Usage: setup.sh [options]
 
-Verify ~/main and install/configure the portable MCP toolchain.
+Verify ~/main, discover local repos, and configure the portable MCP toolchain.
 
 Options:
   --harness auto|opencode|cursor|claude
@@ -59,6 +59,7 @@ Environment overrides for non-interactive use:
   AGENT_SETUP_GERRIT_USERNAME, AGENT_SETUP_GERRIT_TOKEN
   AGENT_SETUP_V4_HOST, AGENT_SETUP_V4_PORT, AGENT_SETUP_V4_USERNAME
   AGENT_SETUP_V4_PASSWORD, AGENT_SETUP_V4_INSECURE
+  AGENT_SETUP_REPO_SCAN_ROOTS (colon-separated repo search roots)
 EOF
 }
 
@@ -140,6 +141,8 @@ PY
   SCRATCH_DIR="${AGENT_SETUP_SCRATCH_DIR:-$REAL_HOME/agent-tmp}"
   CONFIG_DIR="${AGENT_SETUP_CONFIG_DIR:-$PLAYBOOK_DIR/config}"
   RUNTIME_DIR="${AGENT_SETUP_RUNTIME_DIR:-$PLAYBOOK_DIR/learnings/runtime}"
+  PROJECT_MAP="${AGENT_SETUP_PROJECT_MAP:-$PLAYBOOK_DIR/config/project-map.yaml}"
+  REPO_MAP="$CONFIG_DIR/project-map.local.yaml"
   USER_CONFIG="$CONFIG_DIR/user.local.yaml"
   MCP_SECRETS="$RUNTIME_DIR/mcp.secrets.local.yaml"
   PC_SECRETS="$RUNTIME_DIR/secrets.local.yaml"
@@ -720,6 +723,265 @@ def verify_sourcegraph():
     print("Sourcegraph endpoint verified")
 
 
+def repo_map_config(path):
+    names = set(["main"])
+    default_paths = {}
+    aliases = {}
+    component_repo = ""
+    last_repo = ""
+    for raw in read_text(path).splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        match = re.match(r"^\s*(?:-[ \t]+)?([A-Za-z0-9_.-]+):(?:\s*(.*))?$", raw)
+        if not match:
+            continue
+        key = match.group(1)
+        value = unquote(match.group(2) or "")
+        if key in ("primary_repo", "via_repo", "repo", "updates"):
+            if value:
+                names.add(value)
+                last_repo = value
+                if key == "primary_repo":
+                    component_repo = value
+        elif key in ("local_path", "updates_local_path") and value and last_repo:
+            default_paths.setdefault(last_repo, []).append(value)
+        elif key == "path" and value and component_repo:
+            aliases.setdefault(component_repo, set()).add(os.path.basename(value.rstrip("/")))
+    return names, default_paths, aliases
+
+
+def local_repo_map(path):
+    entries = {}
+    in_repositories = False
+    current = ""
+    for raw in read_text(path).splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        match = re.match(r"^([A-Za-z0-9_.-]+):(?:\s*(.*))?$", raw.strip())
+        if not match:
+            continue
+        key = match.group(1)
+        value = unquote(match.group(2) or "")
+        if not in_repositories:
+            if indent == 0 and key == "repositories":
+                in_repositories = True
+            continue
+        if indent == 0:
+            break
+        if indent == 2:
+            current = ""
+            if value:
+                entries[key] = value
+            else:
+                entries.setdefault(key, "")
+                current = key
+        elif key == "path" and current:
+            entries[current] = value
+    return entries
+
+
+def repo_path_normalize(path, home):
+    path = path.strip()
+    if path == "~":
+        path = home
+    elif path.startswith("~/"):
+        path = os.path.join(home, path[2:])
+    elif not os.path.isabs(path):
+        path = os.path.join(home, path)
+    return os.path.abspath(path)
+
+
+def is_git_checkout(path):
+    if not os.path.isdir(path):
+        return False
+    git_path = os.path.join(path, ".git")
+    if os.path.isdir(git_path) or os.path.isfile(git_path):
+        return True
+    return (
+        os.path.isfile(os.path.join(path, "HEAD"))
+        and os.path.isdir(os.path.join(path, "objects"))
+        and os.path.isdir(os.path.join(path, "refs"))
+    )
+
+
+def git_remote_names(path):
+    git_path = os.path.join(path, ".git")
+    config_paths = []
+    if os.path.isdir(git_path):
+        config_paths.append(os.path.join(git_path, "config"))
+    elif os.path.isfile(git_path):
+        gitdir = ""
+        for line in read_text(git_path).splitlines():
+            if line.startswith("gitdir:"):
+                gitdir = line.split(":", 1)[1].strip()
+                break
+        if gitdir:
+            if not os.path.isabs(gitdir):
+                gitdir = os.path.join(path, gitdir)
+            config_paths.append(os.path.join(gitdir, "config"))
+            common = read_text(os.path.join(gitdir, "commondir")).strip()
+            if common:
+                if not os.path.isabs(common):
+                    common = os.path.join(gitdir, common)
+                config_paths.append(os.path.join(common, "config"))
+    names = set()
+    for config_path in config_paths:
+        for line in read_text(config_path).splitlines():
+            match = re.match(r"^\s*url\s*=\s*(.+?)\s*$", line)
+            if not match:
+                continue
+            remote = match.group(1).rstrip("/")
+            if remote.endswith(".git"):
+                remote = remote[:-4]
+            name = re.split(r"[/:]", remote)[-1]
+            if name:
+                names.add(name)
+    return names
+
+
+def repo_scan_roots(home):
+    configured = os.environ.get("REPO_SCAN_ROOTS", "")
+    if configured:
+        candidates = configured.split(":")
+    else:
+        candidates = [home, "/workspace", "/workspaces", "/src", "/repos", "/opt", "/data"]
+    roots = []
+    seen = set()
+    for candidate in candidates:
+        candidate = candidate.strip()
+        if not candidate:
+            continue
+        path = repo_path_normalize(candidate, home)
+        if not os.path.isdir(path):
+            continue
+        identity = os.path.realpath(path)
+        if identity in seen:
+            continue
+        seen.add(identity)
+        roots.append(path)
+    return roots
+
+
+def discover_repos():
+    project_map = sys.argv[2]
+    local_map = sys.argv[3]
+    home = sys.argv[4]
+    dry_run = os.environ.get("REPO_SCAN_DRY_RUN", "0") == "1"
+    main_dir = os.environ.get("MAIN_DIR", "")
+    repo_names, default_paths, aliases = repo_map_config(project_map)
+    existing = local_repo_map(local_map)
+    targets = set(repo_names)
+    targets.update(existing)
+    found = dict((name, []) for name in targets)
+
+    def add_found(name, path):
+        if name not in found:
+            return
+        normalized = os.path.abspath(path)
+        if normalized not in found[name]:
+            found[name].append(normalized)
+
+    for name in targets:
+        for mapped in default_paths.get(name, []):
+            path = repo_path_normalize(mapped, home)
+            if is_git_checkout(path):
+                add_found(name, path)
+        home_checkout = os.path.join(home, name)
+        if is_git_checkout(home_checkout):
+            add_found(name, home_checkout)
+    if main_dir and is_git_checkout(main_dir):
+        add_found("main", main_dir)
+
+    skipped = set([
+        ".git", "node_modules", "__pycache__", ".venv", "venv", ".cache",
+        ".npm", ".m2", ".gradle", "Library", "Caches", "build", "dist",
+        "target", "vendor",
+    ])
+    max_depth = 6
+    seen_directories = set()
+    for root in repo_scan_roots(home):
+        root = os.path.abspath(root)
+        for current, directories, files in os.walk(root, topdown=True, followlinks=False):
+            relative = os.path.relpath(current, root)
+            depth = 0 if relative == "." else relative.count(os.sep) + 1
+            has_git = ".git" in directories or ".git" in files
+            directories[:] = [
+                name for name in directories
+                if name not in skipped and not name.startswith(".")
+            ]
+            if depth >= max_depth:
+                directories[:] = []
+            identity = os.path.realpath(current)
+            if identity in seen_directories:
+                directories[:] = []
+                continue
+            seen_directories.add(identity)
+            if not has_git:
+                continue
+            if not is_git_checkout(current):
+                continue
+            basename = os.path.basename(current)
+            matched = set([basename])
+            matched.update(git_remote_names(current))
+            for name in targets:
+                if basename in aliases.get(name, set()):
+                    matched.add(name)
+            for name in targets.intersection(matched):
+                add_found(name, current)
+
+    selected = {}
+    for name in sorted(targets):
+        existing_path = existing.get(name, "")
+        normalized_existing = repo_path_normalize(existing_path, home) if existing_path else ""
+        if normalized_existing and is_git_checkout(normalized_existing):
+            selected[name] = normalized_existing
+            continue
+        defaults = []
+        if name == "main" and main_dir:
+            defaults.append(main_dir)
+        defaults.extend(default_paths.get(name, []))
+        defaults.append(os.path.join(home, name))
+        chosen = ""
+        for candidate in defaults:
+            path = repo_path_normalize(candidate, home)
+            if is_git_checkout(path):
+                chosen = path
+                break
+        if not chosen and found.get(name):
+            chosen = sorted(found[name], key=lambda item: (item.count(os.sep), len(item), item))[0]
+        if not chosen and normalized_existing:
+            chosen = normalized_existing
+        if chosen:
+            selected[name] = chosen
+
+    lines = [
+        "# Machine-local repository locations discovered by setup.sh.",
+        "# Overrides local_path values from config/project-map.yaml; do not commit.",
+        "repositories:",
+    ]
+    for name in sorted(selected):
+        lines.append("  " + name + ":")
+        lines.append("    path: " + json.dumps(selected[name], ensure_ascii=False))
+    updated = "\n".join(lines) + "\n"
+    changed = read_text(local_map) != updated
+    for name in sorted(selected):
+        print("  %s: %s" % (name, selected[name]))
+    missing = sorted(name for name in repo_names if name not in selected)
+    if missing:
+        print("Not found locally: " + ", ".join(missing))
+    if dry_run:
+        if changed:
+            print("[dry-run] write local repo map: " + local_map)
+        else:
+            print("Local repo map already current: " + local_map)
+    elif changed:
+        atomic_write(local_map, updated)
+        print("Wrote local repo map: " + local_map)
+    else:
+        print("Local repo map already current: " + local_map)
+
+
 action = sys.argv[1]
 if action == "yaml-get":
     print(mapping_get(sys.argv[2], sys.argv[3]), end="")
@@ -790,6 +1052,8 @@ elif action == "verify-gerrit":
     verify_gerrit()
 elif action == "verify-sourcegraph":
     verify_sourcegraph()
+elif action == "repo-discover":
+    discover_repos()
 else:
     fail("Unknown helper action: " + action)
 PY
@@ -1206,6 +1470,14 @@ verify_main_repo() {
   die "Main repo not found at $MAIN_DIR. Clone the single main repo first; setup will not clone it."
 }
 
+discover_repos() {
+  info "Discovering local repository checkouts"
+  backup_file "$REPO_MAP" repo-map
+  REPO_SCAN_ROOTS="${AGENT_SETUP_REPO_SCAN_ROOTS:-}" MAIN_DIR="$MAIN_DIR" \
+    REPO_SCAN_DRY_RUN="$DRY_RUN" \
+    config_tool repo-discover "$PROJECT_MAP" "$REPO_MAP" "$REAL_HOME"
+}
+
 require_command() {
   command -v "$1" >/dev/null 2>&1 || die "Required command not found: $1"
 }
@@ -1477,6 +1749,7 @@ Setup summary:
   User config: $USER_CONFIG
   MCP secrets: $MCP_SECRETS
   PC secrets: $PC_SECRETS
+  Repo map: $REPO_MAP
   Main repo: $MAIN_DIR
 EOF
   if [[ -d "$BACKUP_DIR" ]]; then
@@ -1496,6 +1769,7 @@ main() {
   configure_harness_target
   select_mcps
   verify_main_repo
+  discover_repos
   check_prerequisites
   collect_inputs
   install_gerrit

@@ -15,13 +15,16 @@ Keep primary checkouts (`~/main`, etc.) clean. Prefer an isolated
 
 1. Read `runs/<ISSUE>/state.yaml` (`workspace`, `worktree_path`, `wb_work_name`).
 2. If `worktree_path` already set and `git worktree list` shows it: reuse it.
-3. Determine primary path + base branch:
+3. Determine primary path + base branch. Resolve each repo through
+   `config/project-map.local.yaml` (`repositories.<repo>.path`) first,
+   then fall back to `config/project-map.yaml` (`local_path`).
    - `main` (flow-master / networking-master / ntnxdb-master): primary
-     `~/main`, base `origin/<branch>` from `project-map.yaml`.
+     from the local map's `main` path (default `~/main`), base
+     `origin/<branch>` from `project-map.yaml`.
    - `ahv*`: **do not use git worktree** — use `wb` workflow
      (`learnings/misc/ahv-wb-tool.md`): `wb create work/<ISSUE>`.
-   - Other plain-git repos (adonis, fcs, etc.): primary from
-     `project-map.yaml:local_path`, base `origin/<default_branch>`.
+   - Other plain-git repos (adonis, fcs, etc.): primary from the local
+     map or mapped `local_path`, base `origin/<default_branch>`.
 4. **Try** worktree creation (all via `bash`, best-effort):
    ```bash
    git -C <primary_path> rev-parse --is-inside-work-tree

@@ -21,7 +21,8 @@ learn from them so future reviews improve.
 ## Bootstrap
 
 1. Read `AGENTS.md`, `config/project-map.yaml`, optional
-   `config/user.local.yaml`, and relevant `learnings/`.
+   `config/project-map.local.yaml`, optional `config/user.local.yaml`,
+   and relevant `learnings/`.
 2. Resolve the CR/PR URL and issue key from the user or current
    checkout; **ask** if either is missing or ambiguous.
 3. Create or load run state, then record the target:

@@ -7,6 +7,10 @@
 #   separate repos. Search them locally with branch-aware git commands
 #   (see playbooks/code-search.md) before falling back to Sourcegraph.
 # - Standalone components use their local_path below.
+#
+# setup.sh writes machine-specific checkout paths to the gitignored
+# config/project-map.local.yaml as repositories.<repo>.path. Those paths
+# override local_path values below for this developer machine.
 
 components:
   adonis:

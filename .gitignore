@@ -4,6 +4,7 @@ learnings/**/mcp.secrets.local.yaml
 learnings/**/*.secrets.yaml
 learnings/**/*.secrets.local.yaml
 config/user.local.yaml
+config/project-map.local.yaml
 config/secrets.yaml
 config/mcp.local.json
 # Allow tracked examples:

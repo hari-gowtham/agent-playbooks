@@ -8,6 +8,7 @@ Map the bug to component, repo/branch, forge, workspace, and runtime.
 
 - Triage summary
 - `config/project-map.yaml`
+- `config/project-map.local.yaml` (machine-local repo paths, when present)
 - Optional prior `learnings/runtime/` and `learnings/misc/`
 
 ## Steps
@@ -16,12 +17,15 @@ Map the bug to component, repo/branch, forge, workspace, and runtime.
 2. Use **code-flow understanding** (search/call graph) to confirm or
    overturn the keyword guess. Do not rely on keywords alone.
 3. Resolve from project-map:
-   - local path / branch (Flow/Atlas/IDF → `~/main` + branch)
+   - local path / branch (Flow/Atlas/IDF → `main` checkout + branch)
    - `main` is one repo: `flow-master` / `networking-master` /
-     `ntnxdb-master` are branches, not separate repos. Other
-     components are standalone clones at their mapped `local_path`.
-     Search local branches/clones before Sourcegraph
-     (`playbooks/code-search.md`).
+     `ntnxdb-master` are branches, not separate repos.
+   - For `primary_repo`, follow-on `via_repo` / `updates`, and other
+     referenced repos, first use `repositories.<repo>.path` from
+     `config/project-map.local.yaml` when present. Otherwise expand
+     the component's `local_path` from `config/project-map.yaml`
+     (normally `~/main` or `~/<repo>`). Search local branches/clones
+     before Sourcegraph (`playbooks/code-search.md`).
    - forge (nugerrit vs github)
    - follow-on repos (Adonis proto parent; AHV after stats)
    - for `ahv` / `ahv-nutanix-network-stats`: require `wb`
@@ -34,8 +38,9 @@ Map the bug to component, repo/branch, forge, workspace, and runtime.
 5. FCS: CNI type from Jira; if absent, **ask**.
 6. Default: one primary repo. If implementation may span repos,
    propose the list and confirm.
-7. Confirm workspace exists under `~/`; if missing, ask where the
-   clone lives.
+7. Confirm the resolved workspace exists. If it is missing, re-run
+   `setup.sh` to refresh `config/project-map.local.yaml`, then ask where
+   the clone lives if discovery still cannot find it.
 8. Try isolated worktree (prefer, do not dirty primary checkout):
    - For `ahv` / `ahv-nutanix-network-stats`: use `wb` workflow
      (`learnings/misc/ahv-wb-tool.*`): `wb create work/<ISSUE>` and

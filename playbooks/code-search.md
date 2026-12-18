@@ -8,32 +8,40 @@ code is not available locally.
 
 ## Repo layout (read before searching)
 
-`config/project-map.yaml` is authoritative.
+`config/project-map.yaml` is authoritative for repo identity, branches,
+forge, and runtime. `config/project-map.local.yaml` (written by
+`setup.sh`) is authoritative for machine-specific checkout paths.
 
 - Many components share the **single `main` repository**, normally
   cloned at `~/main`. `flow-master` (Flow), `networking-master` (Atlas),
   and `ntnxdb-master` (IDF) are **branches of `main`**, not separate
-  repos. Do not search only the currently checked-out branch; search the
-  branch mapped to the component.
-- Other components are standalone clones at their mapped `local_path`
-  (for example `~/ntnx-api-flow`, `~/flow-container-security`,
+  repos. Resolve `repositories.main.path` from the local map first. Do
+  not search only the currently checked-out branch; search the branch
+  mapped to the component.
+- Other components are standalone clones at their mapped path (for
+  example `~/ntnx-api-flow`, `~/flow-container-security`,
   `~/ahv-nutanix-network-stats`,
-  `~/flow-network-ingestion-service`). Use those paths; do not assume
-  they live under `~/main`.
-- Follow-on repos and their local paths are also in the project map.
+  `~/flow-network-ingestion-service` are defaults only). Resolve
+  `repositories.<primary_repo>.path` from the local map first; do not
+  assume standalone repos live under `~/main`.
+- Follow-on repos use the same lookup with `via_repo`, `updates`, or
+  `repo`. If a repo is absent from the local map, fall back to its
+  `local_path` in `config/project-map.yaml`.
 
 ## Search order
 
-1. Resolve component → `primary_repo`, `branch`, `local_path`, and run
-   workspace/worktree from `config/project-map.yaml` and
-   `runs/<ISSUE>/state.yaml`.
+1. Resolve component → `primary_repo`, `branch`, local path, and run
+   workspace/worktree from `config/project-map.yaml`,
+   `config/project-map.local.yaml`, and `runs/<ISSUE>/state.yaml`. Use
+   the local repo-map path when present; otherwise use `local_path`.
 2. Search the mapped local checkout first:
    - Worktree or standalone clone: `rg -n "<symbol-or-error>" <path>`.
-   - `~/main` branch, even when another branch is checked out:
+   - `main` branch, even when another branch is checked out (use the
+     resolved `main` path):
      ```bash
-     git -C ~/main grep -n "<symbol-or-error>" <branch> -- '<pathspec>'
-     git -C ~/main log <branch> -- <path>
-     git -C ~/main show <branch>:<path>
+     git -C <main_path> grep -n "<symbol-or-error>" <branch> -- '<pathspec>'
+     git -C <main_path> log <branch> -- <path>
+     git -C <main_path> show <branch>:<path>
      ```
      Use `origin/<branch>` if the local branch is absent. Prefer the
      issue worktree when it exists.
