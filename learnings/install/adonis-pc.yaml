@@ -1,0 +1,18 @@
+name: adonis-pc
+repos:
+  - ntnx-api-flow
+  - ntnx-api-prism-service
+maven: /opt/apache-maven-3.9.9/bin/mvn
+java_home_glob: /usr/lib/jvm/java-21-openjdk-*
+skip_tests: true
+deploy:
+  preferred: direct_file_replace_when_safe
+  fallback: build_and_install
+  backup_root: ~/backup
+remote:
+  user_key: pcs[].user
+  host_key: pcs[].host
+  password_key: pcs[].password
+  artifacts_dir: ~/api_artifacts/microseg/v4.r3/
+  adonis_lib: ~/adonis/lib/
+seed_doc: seeds/patch-adonis/SKILL.md

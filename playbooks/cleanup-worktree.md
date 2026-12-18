@@ -1,0 +1,36 @@
+# Cleanup worktrees / scratch for an issue
+
+## Goal
+
+When a task is **done** (merged, or closed as no-code / setup),
+delete any worktrees or issue-scoped work dirs created for it.
+
+## Hard rule
+
+**Always clean up on terminal outcomes** (merged, no-code close,
+abandoned with user ack). Do not leave orphan `wb` / git worktrees.
+
+## Discover what to remove
+
+1. Read `runs/<ISSUE>/state.yaml` for `worktree_path`, `workspace`,
+   `wb_work_name`, `notes`.
+2. Common patterns:
+   - AHV: `wb create work/<JIRA-KEY>` under `~/ahv` → remove that
+     work entry (prefer `wb` remove/delete if documented; else
+     `git worktree list` + `git worktree remove` after confirm).
+   - Plain git: `git worktree list` for paths containing the Jira
+     key.
+   - Scratch: `~/agent-tmp/<ISSUE>/` (safe to delete after evidence
+     is no longer needed; ask if unsure).
+
+## Steps
+
+1. List candidates to the user (paths).
+2. On yes/proceed, remove them.
+3. Confirm with `git worktree list` / `wb` status that they are gone.
+4. Record cleanup in the final status update.
+
+## If cleanup fails
+
+Ask the user; do not force-remove dirty worktrees without ack.
+Offer: stash/commit leftover changes, or leave path listed.

@@ -1,0 +1,78 @@
+name: flow-pc-memory-profiling
+applies_when:
+  - component: flow
+    task: [memory_growth, allocation_tracing]
+    runtime: [cmsp_pc]
+verified_on:
+  date: "2026-12-15"
+  host: "<pc-ip>"
+  build_commit: f682e87ab4b0751d2366aa23b3eb138d8ea7ac7f
+  python: 3.9.25
+  cgroup: /sys/fs/cgroup/nutanix.slice/nutanix-rc-local.service/flow
+  cgroup_limit_bytes: 1610612736
+observations:
+  read_only_growth_mib_per_day: [10.6, 11.2]
+  uninstrumented_rss_kib: 253572
+  full_startup_tracemalloc:
+    safe_on_live_pc: false
+    baseline_preceded_imports: true
+    traced_bytes_after_one_interval: 164548168
+    process_rss_kib_after_one_interval: 1143280
+    conclusion: aborted_and_rolled_back
+  delayed_long_tracemalloc:
+    delay_seconds: 900
+    duration_hours: 6
+    interval_seconds: 300
+    trace_frames: 10
+    snapshots: 72
+    temporary_cgroup_limit_bytes: 4294967296
+    no_oom: true
+    confirmed_finding: flow_mode_zk_watch_callback_retention
+  flow_mode_zk_watch_callback_retention:
+    missing_zk_node: /appliance/logical/flow/is_flex_mode_enabled
+    poll_seconds: 5
+    watched_get_callback_table_growth: one_per_call
+    no_watch_control_growth: zero
+    final_combined_growth_bytes: 2351164
+    fitted_growth_mib_per_day: 8.93
+    code_paths:
+      - flow/common/flow_mode_switch_manager.py
+      - zeus/zookeeper_session.py
+    present_in_flow_7_6_branches: [flow-microseg-7.6.0, flow-microseg-7.6.0.6]
+    active_in_original_7_6_runtime_log: true
+    missing_node_on_original_runtime: unknown
+    writer_lifecycle:
+      owner: atlas_flow_smsp
+      create_and_upgrade_writes: ["True", "False"]
+      update_writes_only_when: field_present_and_changed
+      create_if_absent: true
+      non_smsp_writer_found: false
+      cmsp_master_initializes_manager: true
+      standalone_delete_path_found: false
+      references:
+        - networking_server/atlas/py/atlas/flow_smsp/create_task.py
+        - networking_server/atlas/py/atlas/flow_smsp/upgrade_task.py
+        - networking_server/atlas/py/atlas/flow_smsp/update_task.py
+        - networking_server/atlas/py/atlas/flow_smsp/base_flow_smsp_rpc_task.py
+        - networking_server/atlas/py/atlas/utils/utils.py
+    conclusion: confirmed_7_6_mechanism_original_trigger_unproven
+  tracer_overhead:
+    rss_before_trace_kib: 253092
+    rss_after_trace_kib: 304712
+    traced_live_python_bytes: 4980704
+    conclusion: do_not_compare_instrumented_rss_slope_directly_to_uninstrumented
+workflow:
+  live_pc:
+    prefer: read-only sysstats/top.INFO and cgroup evidence
+    avoid: full-startup tracemalloc on the live Flow process
+  future_allocation_tracing:
+    require: isolated repro with adequate memory headroom
+    start: after Flow warm-up
+    bound: short tracing windows
+    do_not_use_startup_tracebacks_for: slow post-warm-up growth attribution
+  restart:
+    note: >-
+      SIGTERM to Flow did not auto-restart it; service_monitor exited after
+      child status 0. Restore the intended launcher first, then run
+      /home/nutanix/cluster/bin/cluster start and verify the replacement PID.
+evidence: ~/agent-tmp/ENG-997913/master-pc-instrumentation/

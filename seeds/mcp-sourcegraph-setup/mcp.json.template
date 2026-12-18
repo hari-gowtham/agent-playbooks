@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "sourcegraph": {
+      "url": "https://sourcegraph.ntnxdpro.com/.api/mcp",
+      "type": "http",
+      "headers": {
+        "Authorization": "token REPLACE_WITH_YOUR_SOURCEGRAPH_TOKEN"
+      }
+    }
+  }
+}

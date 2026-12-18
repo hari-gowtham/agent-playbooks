@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "gerrit": {
+      "command": "/home/YOUR_USERNAME/.cursor/mcp-servers/gerrit-mcp-server/.venv/bin/python",
+      "args": [
+        "/home/YOUR_USERNAME/.cursor/mcp-servers/gerrit-mcp-server/gerrit_mcp_server/main.py",
+        "stdio"
+      ],
+      "env": {
+        "PYTHONPATH": "/home/YOUR_USERNAME/.cursor/mcp-servers/gerrit-mcp-server/",
+        "GERRIT_CONFIG_PATH": "/home/YOUR_USERNAME/.cursor/mcp-servers/gerrit-mcp-server/gerrit_config.json"
+      }
+    }
+  }
+}

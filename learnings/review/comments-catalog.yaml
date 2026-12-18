@@ -1,0 +1,184 @@
+# Accumulated review-comment patterns (non-secret).
+# Append after each review or address-comments run; then commit_learning.sh.
+# Never store tokens, customer data, or full private diffs.
+
+version: 1
+updated_at: "2026-12-18T09:20:00Z"
+patterns:
+  - id: rollback-respect-mode-skip-apply
+    theme: error_handling
+    repos: [flow-master]
+    summary: >
+      Rollback restore must not translate+apply CRs for modes that
+      intentionally skip App/Iso apply (e.g. Save). Delete leftovers
+      only when the failed update may have applied App/Iso
+      (Save->Apply/Monitor); stay-in-Save should skip restore without
+      delete.
+    example_comment: >
+      Why do we need this delete if creation of CRs during rollback
+      is skipped in case of Save mode?
+    good_fix: >
+      If old mode is Save: never restore. Delete App/Iso only when
+      new mode is Apply/Monitor; stay-in-Save returns without delete.
+      Keep defense-in-depth skip in restore helper.
+    source: reviewer
+    seen_count: 2
+    last_seen_issue: ENG-1020711
+  - id: delete-cleanup-gates-vs-leftovers
+    theme: error_handling
+    repos: [flow-master]
+    summary: >
+      Delete-path mode gates that skip CNI cleanup can leave orphan CRs
+      after failed Apply transitions; allow cleanup for modes that create
+      AGs or can retain leftover App/Iso CRs.
+    example_comment: >
+      Save-mode delete skipped _delete_flow_cni_entities so stale CNS
+      App/Iso CRs survived PC policy delete.
+    good_fix: >
+      Always call Flow CNI entity delete when k8s flag is on (including
+      Save); keep Atlas gated on Apply/Monitor only; include Save in
+      App/Iso and AG CR delete mode allow-lists.
+    source: self_review
+    seen_count: 1
+    last_seen_issue: ENG-1020711
+  - id: style-80-fstring-logs
+    theme: style
+    repos: [flow-master]
+    summary: >
+      New Python logs/exceptions should use f-strings; keep lines ≤80
+      and no trailing whitespace.
+    example_comment: >
+      Prefer f-string log lines under 80 columns with no trailing WS.
+    good_fix: >
+      Split long f-string logs across lines; verify git diff for trailing
+      whitespace before LGTM.
+    source: self_review
+    seen_count: 1
+    last_seen_issue: ENG-1020711
+  - id: crcl-full-chain-from-origin
+    theme: correctness
+    repos: [main]
+    summary: >
+      For entities created on a remote cluster and synced through PC, a
+      flat RCL plus a one-hop CRCL is insufficient. Configure CRCL
+      entries for the entire path from the originating cluster, since
+      PC only forwards when a CRCL entry prefix matches its chain and
+      the remaining chain is longer than the schema RCL size.
+    example_comment: >
+      A one-entry CRCL is skipped at PC when the synced entity's chain
+      already has size 1; downstream IZ never receives the entity.
+    good_fix: >
+      Start CRCL at the origin (for example SMSP -> Multicluster) and
+      add the next hop (Multicluster -> InfrastructureZone). Validate
+      against MarkInterfacesToForwardEntityTo before push.
+    source: addressing_own
+    seen_count: 1
+    last_seen_issue: ENG-995044
+  - id: dependent-proto-contract
+    theme: design
+    repos: [main]
+    summary: >
+      When IDF nested_field_index/nested_field_type maps to a protobuf
+      owned by another unmerged change, link it with Depends-On and
+      list the field-index mapping. Reviewers cannot verify indexes or
+      wire types without the defining proto.
+    example_comment: >
+      flow.FlowNatsConfig is not defined in this workspace; add the
+      dependent change URL so index/type mapping can be verified.
+    good_fix: >
+      Add the Depends-On URL in the commit message, confirm
+      int64/kInt64 against the proto, and enumerate indexes that are
+      deliberately skipped.
+    source: addressing_own
+    seen_count: 1
+    last_seen_issue: ENG-995044
+  - id: fqdn-pii-consistency
+    theme: security
+    repos: [main]
+    summary: >
+      Hostname/FQDN attributes should follow the file's existing
+      pii_type conventions rather than only marking UUID attributes.
+    example_comment: >
+      infrastructure_zone_uuid is kRemoveMetric while nats_fqdn is
+      not; most fqdn attributes use kRemoveMetric.
+    good_fix: >
+      Add pii_type: kRemoveMetric to nats_fqdn (and similar hostname
+      attributes) while editing the entity.
+    source: addressing_own
+    seen_count: 1
+    last_seen_issue: ENG-995044
+  - id: multihop-live-sync-evidence
+    theme: tests
+    repos: [main]
+    summary: >
+      Template tests validate proto shape, not multi-hop replication.
+      Reviewers need evidence that a row written on the origin appears
+      on the destination through PC.
+    example_comment: >
+      Add or point to an IDF-IDF sync test/manual verification showing
+      the SMSP-created entity arrives on IZ; list it under Tests run.
+    good_fix: >
+      Run insights_entity_proto_templates_test for schema coverage,
+      then add an IDF-IDF sync/manual check for SMSP -> PC -> IZ. If
+      live evidence is unavailable, state that explicitly rather than
+      implying full coverage.
+    source: addressing_own
+    seen_count: 1
+    last_seen_issue: ENG-995044
+  - id: idf-eviction-expiration-tombstones
+    theme: correctness
+    repos: [main]
+    summary: >
+      IDF memory eviction, backend expiration, and tombstone purging are
+      separate mechanisms. is_evictable controls cache residency and is
+      fixed after initial registration; expiration_timestamp_usecs controls
+      backend auto-delete; deleted_entity_retention_in_secs only controls
+      tombstone purge eligibility.
+    example_comment: >
+      Setting deleted_entity_retention_in_secs to 30 does not purge
+      tombstones every 30 seconds; the default purge process runs weekly.
+    good_fix: >
+      Set is_evictable true before first registration when a backlog must
+      not pin memory. Set absolute expiration on every create/update since
+      omitting it on update clears the old expiration. Size tombstone
+      backlog independently from live-entity retention.
+    source: reviewing_others
+    seen_count: 1
+    last_seen_issue: ENG-995044
+  - id: idf-evictable-query-index-design
+    theme: performance
+    repos: [main]
+    summary: >
+      Index for intended support queries, not only the current replay path
+      and not every payload field. Evictable queries reject raw sorting on a
+      non-indexed column with a raw limit, non-indexed filters may need raw
+      fetches, and results exceeding max_filtered_evictable_entities fail.
+    example_comment: >
+      Indexing every backlog attribute increases write and memory cost
+      without making future support queries safer.
+    good_fix: >
+      Keep an explicit index matrix for timestamp/sort keys and common
+      selective lookup fields; leave display counters and low-value
+      post-filter fields raw-only. Test List(limit), intended filters, and
+      replay against an evictable type before approving.
+    source: reviewing_others
+    seen_count: 1
+    last_seen_issue: ENG-995044
+  - id: deployment-role-owns-data-plane-config
+    theme: correctness
+    repos: [main]
+    summary: >
+      A routing-only control plane such as Flow Central must not populate
+      host/NATS data owned by another component. Gate per-IZ config
+      publication on the role that owns it rather than a broad mode.
+    example_comment: >
+      On Flow Central we should not populate NATS information for hosts;
+      that is IDO's responsibility.
+    good_fix: >
+      Return early from visualization reconciliation on Flow Central. Gate
+      per-IZ flow_nats_config publication on is_flow_iz0() backed by a
+      dedicated gflag, while SMSP keeps visualization without publishing
+      per-IZ config.
+    source: addressing_own
+    seen_count: 1
+    last_seen_issue: ENG-995050

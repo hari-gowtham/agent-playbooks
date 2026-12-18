@@ -1,0 +1,23 @@
+name: coding-standards
+applies_to:
+  - "*.py"
+  - "*.js"
+  - "*.ts"
+  - "*.java"
+  - "*.go"
+  - "*.c"
+  - "*.h"
+  - "*.cpp"
+rules:
+  - id: max-line-length
+    value: 80
+    enforce: true
+  - id: no-trailing-whitespace
+    enforce: true
+  - id: no-whitespace-only-blank-lines
+    enforce: true
+  - id: python-fstring-logs-and-exceptions
+    globs: ["*.py"]
+    enforce: true
+    note: Use f-strings for logger.* and exception messages
+source: cursor-rules

@@ -1,0 +1,14 @@
+name: entity-apis-for-repro
+purpose: Create/manage entities needed to reproduce bugs
+primary_docs:
+  - name: Nutanix internal API reference (microseg v4.4)
+    url: "https://developers.internal.nutanix.com/api-reference?namespace=microseg&version=v4.4"
+secondary:
+  - name: uranus-api-files OpenAPI YAMLs
+    seed: seeds/uranus-api-files/SKILL.md
+    cache: ~/.cache/cursor-uranus-api-files/
+also_prefer_mcp_when_available:
+  - nutanix-v4-mcp
+  - flow
+credentials: learnings/runtime/secrets.local.yaml
+confirm_before_mutating: true

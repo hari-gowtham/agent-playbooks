@@ -1,0 +1,14 @@
+{
+  "default_gerrit_base_url": "https://nugerrit.ntnxdpro.com/",
+  "gerrit_hosts": [
+    {
+      "name": "Nutanix Gerrit (nugerrit)",
+      "external_url": "https://nugerrit.ntnxdpro.com/",
+      "authentication": {
+        "type": "http_basic",
+        "username": "YOUR_NUGERRIT_USERNAME",
+        "auth_token": "PASTE_YOUR_NUGERRIT_HTTP_PASSWORD_HERE"
+      }
+    }
+  ]
+}

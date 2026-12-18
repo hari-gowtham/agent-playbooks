@@ -1,0 +1,32 @@
+{
+  "mcpServers": {
+    "mcp-atlassian": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--stop-timeout",
+        "5",
+        "--init",
+        "--name",
+        "mcp-atlassian",
+        "-e",
+        "CONFLUENCE_URL",
+        "-e",
+        "CONFLUENCE_PERSONAL_TOKEN",
+        "-e",
+        "JIRA_URL",
+        "-e",
+        "JIRA_PERSONAL_TOKEN",
+        "ghcr.io/sooperset/mcp-atlassian:latest"
+      ],
+      "env": {
+        "CONFLUENCE_URL": "https://confluence.eng.nutanix.com:8443/",
+        "CONFLUENCE_PERSONAL_TOKEN": "REPLACE_WITH_YOUR_CONFLUENCE_TOKEN",
+        "JIRA_URL": "https://jira.nutanix.com",
+        "JIRA_PERSONAL_TOKEN": "REPLACE_WITH_YOUR_JIRA_TOKEN"
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+name: k8s-bastion-kubeconfig
+applies_when:
+  - k8s_runtime: true
+  - components_hint:
+      - flow (smsp/iz0/iz)
+      - atlas (smsp/iz0/iz)
+      - flow_container_security
+      - kratos
+bastion:
+  role: Holds kubeconfig for the K8s cluster
+  ssh_users: [root, nutanix]
+  password_note: >-
+    Usually the same password for root and nutanix; confirm with
+    user; never commit.
+  ask_user_for: [bastion_host, ssh_user, password_or_secret_entry]
+kubectl:
+  run_from: bastion
+  read_only_until_ack: true
+  prefer:
+    - kubectl get
+    - kubectl describe
+    - kubectl logs
+    - kubectl get events
+  avoid_until_ack:
+    - kubectl apply
+    - kubectl delete
+    - kubectl edit
+source: user-guidance

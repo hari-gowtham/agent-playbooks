@@ -1,0 +1,18 @@
+id: nugerrit-ci-trigger
+summary: Trigger nugerrit CI with jenkins-make-it-so review comment
+forge: nugerrit
+gerrit_base_url: https://nugerrit.ntnxdpro.com
+trigger_comment: jenkins-make-it-so
+rest:
+  method: POST
+  path: /a/changes/{change_id}/revisions/current/review
+  body:
+    message: jenkins-make-it-so
+auth: http_basic from Gerrit MCP gerrit_config (never log token)
+playbooks:
+  - forge-submit.md
+  - check-ci.md
+notes:
+  - Comment body must be exactly jenkins-make-it-so
+  - Post on current patch set after each new upload when CI needed
+  - Not used for GitHub PRs

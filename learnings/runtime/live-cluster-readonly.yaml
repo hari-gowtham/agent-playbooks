@@ -1,0 +1,15 @@
+name: live-cluster-readonly
+mode: read_only_until_user_allows_mutation
+require_user_access_ack: true
+evidence_dir: ~/agent-tmp/<ISSUE>/cluster/
+allowed_examples:
+  - ssh hostname/uptime
+  - kubectl get/describe/logs (no apply/delete/edit)
+  - log tail/grep on known service logs
+  - read-only status/CLI show commands
+  - GET APIs for entity status
+forbidden_until_ack:
+  - scripts/do_flow.sh / install / restart services
+  - kubectl apply/delete/edit/exec that mutates
+  - POST/PUT/PATCH/DELETE entity APIs
+  - config file writes on the cluster

@@ -1,0 +1,162 @@
+# Project -> repo -> forge -> runtime map
+# Runtime inference rules start empty; ask until learnings exist.
+#
+# Repo layout:
+# - `main` is ONE repository with many component branches. Branches
+#   such as flow-master, networking-master, ntnxdb-master are NOT
+#   separate repos. Search them locally with branch-aware git commands
+#   (see playbooks/code-search.md) before falling back to Sourcegraph.
+# - Standalone components use their local_path below.
+
+components:
+  adonis:
+    primary_repo: ntnx-api-flow
+    local_path: ~/ntnx-api-flow
+    forge: github
+    follow_on:
+      - when: flow_client_proto_change
+        via_repo: ntnx-api-prism-service-parent
+        local_path: ~/ntnx-api-prism-service-parent
+        updates: ntnx-api-prism-service
+        updates_local_path: ~/ntnx-api-prism-service
+    notes: Primary Adonis/API changes land in ntnx-api-flow.
+
+  flow:
+    primary_repo: main
+    branch: flow-master
+    local_path: ~/main
+    forge: nugerrit
+    runtimes:
+      - id: cmsp_pc
+        name: PC CMSP Flow service
+        k8s: false
+      - id: smsp_kratos
+        name: Kratos on SMSP
+        k8s: true
+      - id: iz0_flow_central
+        name: Flow Central on IZ0
+        k8s: true
+      - id: iz_flow
+        name: IZ Flow on IZ
+        k8s: true
+    notes: Same code for all Flow runtimes.
+
+  atlas:
+    primary_repo: main
+    branch: networking-master
+    local_path: ~/main
+    forge: nugerrit
+    runtimes:
+      - id: cmsp_pc
+        name: PC CMSP Atlas
+        k8s: false
+      - id: smsp
+        name: SMSP
+        k8s: true
+      - id: iz0
+        name: IZ0
+        k8s: true
+      - id: iz
+        name: IZ
+        k8s: true
+    notes: Same deploy modes as Flow.
+
+  flow_container_security:
+    primary_repo: flow-container-security
+    local_path: ~/flow-container-security
+    forge: github
+    cni_types:
+      - flow_cni
+      - cilium_cni
+    notes: CNI type must come from Jira; ask if missing.
+
+  idf:
+    primary_repo: main
+    branch: ntnxdb-master
+    local_path: ~/main
+    forge: nugerrit
+
+  ahv_nutanix_network_stats:
+    primary_repo: ahv-nutanix-network-stats
+    local_path: ~/ahv-nutanix-network-stats
+    forge: nugerrit
+    workflow_tool: wb
+    learning: learnings/misc/ahv-wb-tool
+    submodule_of:
+      repo: ahv
+      path: rpmsrc/nutanix-network-stats
+    follow_on:
+      - when: stats_change_landed
+        repo: ahv
+        local_path: ~/ahv
+        forge: nugerrit
+        workflow_tool: wb
+        notes: >-
+          Prefer wb from ~/ahv so submodule + ahv CRs
+          are filed together.
+
+  flow_network_ingestion_service:
+    primary_repo: flow-network-ingestion-service
+    local_path: ~/flow-network-ingestion-service
+    forge: github
+
+# Empty on purpose — ask until learnings accumulate.
+runtime_inference_rules: []
+
+# Empty on purpose — use the task target or per-user pc.ssh_target
+# from config/user.local.yaml, or ask. Never add a shared default PC IP.
+default_ssh_targets: {}
+
+symptom_heuristics:
+  - component: adonis
+    keywords:
+      - adonis
+      - ntnx-api-flow
+      - prism-service
+      - v4 api gateway
+      - microseg api
+  - component: flow
+    keywords:
+      - flow service
+      - fns
+      - microseg
+      - security policy
+      - address group
+      - service group
+      - kratos
+      - flow central
+      - iz flow
+  - component: atlas
+    keywords:
+      - atlas
+      - fvn
+      - vpc
+      - subnet
+      - networking-master
+      - hermes
+  - component: flow_container_security
+    keywords:
+      - flow cni
+      - cilium
+      - container security
+      - flow-container-security
+  - component: idf
+    keywords:
+      - idf
+      - insights
+      - ntnxdb
+  - component: ahv_nutanix_network_stats
+    keywords:
+      - network stats
+      - ahv-nutanix-network-stats
+  - component: flow_network_ingestion_service
+    keywords:
+      - network ingestion
+      - flow-network-ingestion
+
+forge_defaults:
+  nugerrit:
+    push_ref: "HEAD:refs/for/{branch}"
+    commit_trailer_style: nutanix_flow
+  github:
+    pr_tool: gh

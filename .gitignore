@@ -1,0 +1,24 @@
+# Never commit credentials (non-transferable)
+learnings/**/secrets.local.yaml
+learnings/**/mcp.secrets.local.yaml
+learnings/**/*.secrets.yaml
+learnings/**/*.secrets.local.yaml
+config/user.local.yaml
+config/secrets.yaml
+config/mcp.local.json
+# Allow tracked examples:
+!learnings/**/*.example
+!learnings/**/*.yaml.example
+!config/*.example
+
+
+
+# Scratch / local
+*.swp
+.DS_Store
+__pycache__/
+*.pyc
+
+# Run state may hold hostnames; keep tracked skeleton only
+runs/*/
+!runs/.gitkeep

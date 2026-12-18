@@ -1,0 +1,64 @@
+{
+  "mcpServers": {
+    "mcp-atlassian": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm", "--stop-timeout", "5", "--init",
+        "--name", "mcp-atlassian",
+        "-e", "CONFLUENCE_URL",
+        "-e", "CONFLUENCE_PERSONAL_TOKEN",
+        "-e", "JIRA_URL",
+        "-e", "JIRA_PERSONAL_TOKEN",
+        "ghcr.io/sooperset/mcp-atlassian:latest"
+      ],
+      "env": {
+        "CONFLUENCE_URL": "https://confluence.eng.nutanix.com:8443/",
+        "CONFLUENCE_PERSONAL_TOKEN": "FROM_mcp.secrets.local.yaml",
+        "JIRA_URL": "https://jira.nutanix.com",
+        "JIRA_PERSONAL_TOKEN": "FROM_mcp.secrets.local.yaml",
+        "MCP_VERY_VERBOSE": "true",
+        "MCP_LOGGING_STDOUT": "true"
+      }
+    },
+    "sourcegraph": {
+      "url": "https://sourcegraph.ntnxdpro.com/.api/mcp",
+      "type": "http",
+      "headers": {
+        "Authorization": "token FROM_mcp.secrets.local.yaml"
+      }
+    },
+    "gerrit": {
+      "command": "${HOME}/.cursor/mcp-servers/gerrit-mcp-server/.venv/bin/python",
+      "args": [
+        "${HOME}/.cursor/mcp-servers/gerrit-mcp-server/gerrit_mcp_server/main.py",
+        "stdio"
+      ],
+      "env": {
+        "PYTHONPATH": "${HOME}/.cursor/mcp-servers/gerrit-mcp-server/",
+        "GERRIT_CONFIG_PATH": "${HOME}/.cursor/mcp-servers/gerrit-mcp-server/gerrit_config.json"
+      }
+    },
+    "flow": {
+      "command": "ssh",
+      "args": [
+        "-o", "LogLevel=QUIET",
+        "-o", "StrictHostKeyChecking=no",
+        "HOST_FROM_SECRETS",
+        "ENV_AND_SERVER_FROM_SECRETS"
+      ]
+    },
+    "nutanix-v4-mcp": {
+      "command": "${HOME}/ntnx-api-mcp-server/.venv/bin/nutanix-mcp",
+      "args": ["serve-stdio"],
+      "env": {
+        "PC_HOST": "FROM_SECRETS",
+        "PC_PORT": "9440",
+        "PC_INSECURE": "true",
+        "ARTIFACTS_DIR": "${HOME}/ntnx-api-mcp-server/artifacts",
+        "LOG_DIR": "${HOME}/ntnx-api-mcp-server/logs",
+        "PC_USERNAME": "FROM_SECRETS",
+        "PC_PASSWORD": "FROM_SECRETS"
+      }
+    }
+  }
+}

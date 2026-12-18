@@ -1,0 +1,21 @@
+id: unblock-cluster-post-rca
+summary: Post-RCA leftover cleanup only after user approves the plan
+playbook: playbooks/unblock-cluster.md
+when:
+  - After reproduce on the code-fix path, or after root-cause on the no-code path, when a live/lab cluster was used
+  - During closeout-no-code if setup still blocked
+must:
+  - Read-only check first
+  - Show user what is wrong + exact commands/objects + risk
+  - Ask approve / modify / skip and wait
+  - Mutate only on approve (or revised approved plan)
+  - Never silent cleanup
+steps:
+  - Re-check leftovers read-only
+  - Brief plan → wait for user feedback
+  - On approve: minimal cleanup; verify; note agent-tmp
+  - On skip: note and continue without mutation
+examples:
+  flow_cni:
+    - Propose kubectl delete of named App/Iso CRs via bastion;
+      run only after user yes

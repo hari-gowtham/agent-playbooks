@@ -1,0 +1,64 @@
+name: ahv-wb-tool
+applies_when:
+  - repos:
+      - ahv
+      - ahv-nutanix-network-stats
+  - local_paths:
+      - ~/ahv
+      - ~/ahv-nutanix-network-stats
+  - component: ahv_nutanix_network_stats
+required_tool: wb
+install:
+  clone: >-
+    git clone
+    https://nugerrit.ntnxdpro.com/a/ahv-tools
+    ahv-tools-wb
+  note: >-
+    Old gerrit.eng.nutanix.com URL is dead; use nugerrit.
+  develop: "unset PYTHONUSERBASE; make -C wb develop"
+  binary: ~/.local/bin/wb
+  pythonuserbase_caveat: >-
+    If PYTHONUSERBASE is set, pip installs wb outside
+    ~/.local/bin. Unset it before make -C wb develop so
+    wb lands on PATH.
+docs:
+  handbook: https://wb.ahv.nutanix.com/
+  confluence: >-
+    https://confluence.eng.nutanix.com:8443/pages/viewpage.action?pageId=269318661
+gerrit:
+  host: https://nugerrit.ntnxdpro.com
+  ahv_clone: >-
+    git clone https://nugerrit.ntnxdpro.com/a/ahv
+submodule:
+  ahv_nutanix_network_stats:
+    gerrit_project: ahv-nutanix-network-stats
+    path_under_ahv: rpmsrc/nutanix-network-stats
+    wb_submodule_name: nutanix-network-stats
+workflow:
+  forbid:
+    - plain git push to raise AHV / submodule CRs
+    - >-
+      treating ahv-nutanix-network-stats as a standalone
+      forge submit when ahv follow-on is required
+  prefer: work inside ~/ahv with wb for both repos
+  steps:
+    - >-
+      cd ~/ahv &&
+      git submodule update --init --recursive
+    - "wb setup"
+    - "wb create work/<JIRA-KEY>"
+    - "wb submodule -a nutanix-network-stats"
+    - commit changes inside rpmsrc/nutanix-network-stats
+    - "cd ~/ahv && wb commit"
+    - "wb cr"
+  amend:
+    - amend commit in the submodule
+    - "cd ~/ahv && wb commit --amend"
+    - "wb cr"
+  rebase_hint: >-
+    If wb status shows + on ahv.git, rebase per
+    https://wb.ahv.nutanix.com/#rebase-a-work-branch
+jira_api_token: optional warning only; does not block workflow
+source: >-
+  Confluence page 269318661 + local install
+  2026-12-09

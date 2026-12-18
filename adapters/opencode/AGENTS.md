@@ -1,0 +1,9 @@
+# OpenCode adapter
+
+Point OpenCode at `~/agent-playbooks`.
+
+1. Load `~/agent-playbooks/AGENTS.md`.
+2. Use orchestrators under `~/agent-playbooks/playbooks/`.
+3. Prefer any configured MCP tools; otherwise CLI fallbacks in each
+   playbook.
+4. After each phase: call `question` tool with `yes/proceed` and block — never auto-continue. Same for any decision briefing or `ask immediately` moment.

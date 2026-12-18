@@ -1,0 +1,19 @@
+name: flow-style-build-test
+applies_when:
+  - repo_or_branch: [flow-master, networking-master, ntnxdb-master]
+  - workspace: ~/main
+  - also_try_when: Flow/Atlas/IDF style trees using xgear
+build:
+  command: "xgear make -j12"
+  forbidden:
+    - "make"
+    - "make -j12"
+    - "make <target>"
+test:
+  command: 'xgear make test ARGS="-V -R {testcase}"'
+  forbidden:
+    - "pytest"
+    - "python -m pytest"
+    - "python <test_file.py>"
+  require_success_before_next_phase: true
+source: cursor-rules

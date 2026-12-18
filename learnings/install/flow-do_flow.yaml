@@ -1,0 +1,46 @@
+name: flow-atlas-pc-deploy
+applies_when:
+  - component: [flow, atlas]
+  - runtime_hints: [cmsp_pc, smsp_kratos, iz0, iz]
+deploy:
+  preferred: direct_file_replace
+  backup:
+    root: "~/backup"
+    layout: "<ISSUE>/<timestamp>/"
+    preserve_paths: true
+    verify_before_replace: true
+    required: true
+  direct_when:
+    - "PC runs source/script files without a build"
+    - "Exact repo-file to PC-target-file mappings are known"
+    - >-
+      No compilation, code generation, dependency, or package metadata
+      change is needed
+  fallback:
+    command: "$HOME/agent-playbooks/scripts/do_flow.sh"
+    alias: 'alias do_flow="$HOME/agent-playbooks/scripts/do_flow.sh"'
+    workspace_env: FLOW_WORKSPACE
+    target_env:
+      - FLOW_PC_SSH_TARGET
+      - FLOW_PC_IP
+    target_config:
+      file: config/user.local.yaml
+      key: pc.ssh_target
+    when:
+      - >-
+        Compilation, code generation, dependency, or package updates are
+        needed
+      - "Direct replacement fails or the service does not pick it up"
+  forbidden:
+    - "pip install"
+    - "make install"
+    - "npm install"
+  note: >-
+    Direct replacement is the fast path for PC source/script changes.
+    Back up originals under ~/backup before replacing any file. Use
+    scripts/do_flow.sh only when build/install is needed. For SMSP
+    Salus/Atlas/Hermes use the related SMSP runbook instead; confirm
+    the runtime and learn any other SMSP/IZ0/IZ-specific variant.
+related:
+  smsp_salus_atlas_hermes: learnings/install/smsp-salus-atlas-hermes
+source: cursor-rules

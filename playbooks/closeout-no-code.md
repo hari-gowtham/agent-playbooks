@@ -1,0 +1,44 @@
+# Closeout: setup / not-a-bug / no code change
+
+## Goal
+
+When analysis shows the Jira is a **setup issue**, misconfiguration,
+user error, or otherwise **does not need a code change**, stop the
+code path early, tell the user clearly, mark the run **done**, and
+clean up worktrees.
+
+## When to use
+
+- Decision briefing / RCA concludes: no product bug, or fix is
+  config/docs/ops only
+- User agrees no implement / patch / verify / forge is needed
+
+## Steps
+
+1. State clearly: **setup / not-a-bug / no code change needed** and
+   why (evidence from cluster, docs, config).
+2. Decision briefing if helpful: options (close Jira as done,
+   reclassify, still want a docs CR, etc.). Wait for user choice.
+3. Run `unblock-cluster.md` if the live/setup cluster still has
+   leftover blockers from the bug (stale CRs, stuck state).
+4. If user agrees to close without code:
+   - Skip: implement-ut, self-code-review, patch-deploy,
+     verify-fix, forge-submit (unless they asked for a docs-only
+     change).
+   - Draft Jira comment + transition to **Done** (or agreed
+     status) → yes/proceed → apply via MCP/CLI.
+5. Cleanup (mandatory):
+   - Follow `playbooks/cleanup-worktree.md`
+   - `scripts/run_state.sh set <ISSUE> status=done outcome=no_code_change`
+   - Then `scripts/run_state.sh clear <ISSUE>` after Jira update
+     succeeds (or keep state if user wants to keep notes — ask).
+
+## Outputs
+
+- Classification + Jira update result
+- Worktree cleanup result
+
+## Done when
+
+User confirmed classification, Jira marked as agreed, worktrees
+removed, run closed.

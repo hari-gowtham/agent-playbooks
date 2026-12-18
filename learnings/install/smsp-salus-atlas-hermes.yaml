@@ -1,0 +1,163 @@
+name: smsp-salus-atlas-hermes-patch
+applies_when:
+  - components: [salus, flow, atlas, hermes]
+  - runtime_hints: [smsp, smsp_kratos]
+runbook: learnings/install/smsp-salus-atlas-hermes.md
+namespace: ntnx-flow
+access:
+  mutation_requires: explicit_user_approval
+  kubeconfig_learning: learnings/runtime/k8s-bastion
+  live_cluster_playbook: playbooks/live-cluster-readonly.md
+  notes:
+    - Confirm the SMSP target before any copy, exec, or rollout.
+    - Record original Deployment images/state for rollback.
+common:
+  path_setup: "export PATH=<mspctl-path>:$PATH"
+  smsp_mspctl_dir: /home/nutanix/cluster/bin
+  flow_shell: "mspctl cluster ssh flow"
+  flow_cmd: "mspctl cluster ssh flow --cmd"
+  copy_to_flow_nodes: "mspctl cluster ssh flow --copy --src <src> --dst <dst>"
+  copy_to_all_flow_nodes: "mspctl cluster ssh flow --copy --src <src> --dst <dst> --all"
+  sleep_override:
+    patch: >-
+      kubectl patch deploy <deployment> -n ntnx-flow --type='json' -p='[
+      {"op":"add","path":"/spec/template/spec/containers/0/command","value":["sleep"]},
+      {"op":"add","path":"/spec/template/spec/containers/0/args","value":["infinity"]}
+      ]'
+    rollout: "kubectl rollout status deploy/<deployment> -n ntnx-flow"
+    pod_lookup: >-
+      kubectl get pods -n ntnx-flow -l app.kubernetes.io/name=<label>
+      -o jsonpath='{.items[0].metadata.name}'
+  remove_sleep_override:
+    patch: >-
+      kubectl patch deploy <deployment> -n ntnx-flow --type=json -p='[
+      {"op":"remove","path":"/spec/template/spec/containers/0/command"},
+      {"op":"remove","path":"/spec/template/spec/containers/0/args"}
+      ]'
+    rollout: "kubectl rollout status deploy/<deployment> -n ntnx-flow"
+components:
+  salus:
+    deployment: salus
+    pod_label: salus
+    build:
+      workdir: "<salus-source-directory>"
+      command: >-
+        CGO_ENABLED=0 GOOS=linux GOARCH=amd64
+        go build -trimpath -ldflags="-w -s" -o /tmp/flow-salus .
+      output: /tmp/flow-salus
+    staged_binary: /home/nutanix/flow-salus
+    container_binary: /home/nutanix/bin/flow-salus
+    copy_to_nodes: all
+    install_commands:
+      - >-
+        kubectl -n ntnx-flow cp /home/nutanix/flow-salus
+        "$POD:/home/nutanix/bin/flow-salus"
+      - >-
+        kubectl -n ntnx-flow exec "$POD" --
+        chmod +x /home/nutanix/bin/flow-salus
+    start: >-
+      kubectl -n ntnx-flow exec "$POD" --
+      sh -c 'cd /home/nutanix/bin && nohup ./flow-salus >/tmp/salus_start.log 2>&1 &'
+    log: /tmp/salus_start.log
+    verify:
+      - "kubectl -n ntnx-flow exec \"$POD\" -- ps aux"
+      - >-
+        kubectl -n ntnx-flow exec "$POD" --
+        ls -l /home/nutanix/bin/flow-salus
+      - "kubectl -n ntnx-flow exec \"$POD\" -- tail -50 /tmp/salus_start.log"
+    rollback: remove_sleep_override
+    notes:
+      - Keep sleep infinity as PID 1; do not delete/restart the pod.
+      - The binary is not persistent across pod recreation.
+  atlas:
+    deployment: atlas
+    pod_label: atlas
+    wheel_source: "<wheel-path>"
+    wheel_staging: "/tmp/<wheel-filename>"
+    install: >-
+      kubectl exec -n ntnx-flow "$POD" --
+      sudo /home/nutanix/.venvs/bin/bin/pip3.9 install --force-reinstall
+      /tmp/<wheel-filename>
+    start: >-
+      kubectl exec -n ntnx-flow "$POD" --
+      sudo bash -c 'cd /home/nutanix/bin && nohup ./start_services.sh >/tmp/atlas_start.log 2>&1 &'
+    log: /tmp/atlas_start.log
+    verify:
+      - >-
+        kubectl exec -n ntnx-flow "$POD" --
+        ps aux | grep -E 'sleep|atlas|start_services'
+      - >-
+        kubectl exec -n ntnx-flow "$POD" --
+        grep -n "FlexSecurityGroupBatchApply"
+        /home/nutanix/.venvs/bin/lib/python3.9/site-packages/atlas/client/method_names.py
+      - "kubectl exec -n ntnx-flow \"$POD\" -- tail -100 /tmp/atlas_start.log"
+      - >-
+        kubectl -n ntnx-flow exec deploy/atlas --
+        grep -E 'FlexSecurityGroupBatchApply|Hermes batch timing|batch timing'
+        /tmp/atlas_start.log
+    rollback: remove_sleep_override
+    optional_image_restore: >-
+      kubectl set image deploy/atlas atlas=<original-image> -n ntnx-flow
+    restart_after_rollback: >-
+      kubectl rollout restart deploy/atlas -n ntnx-flow &&
+      kubectl rollout status deploy/atlas -n ntnx-flow
+    notes:
+      - Keep sleep infinity as PID 1; do not delete/restart the pod.
+      - The wheel lives only in the current container writable layer.
+      - Record the original image if image restoration is needed.
+  hermes:
+    deployment: anc-hermes
+    pod_label: anc-hermes
+    containers: [anc-hermes, hermes-idf-init]
+    original_image_lookup: >-
+      kubectl get deployment anc-hermes -n ntnx-flow
+      -o jsonpath='{.spec.template.spec.containers[?(@.name=="anc-hermes")].image}{"\n"}'
+    ci:
+      job: "ci/circleci_enterprise: package"
+      section: Build and Push Docker Image
+      tag_rule: Git branch name is the Docker image tag
+    image:
+      source: "<artifactory-image>:<branch-name>"
+      local_tag: hermes:debug
+      tar: hermes.tar
+      remote_tar: /home/nutanix/hermes.tar
+      registry: "<flow-registry>:5000"
+      repository: nutanix/atlas-hermes
+      target_tag: debug
+      build_host_commands:
+        - "docker pull <artifactory-image>:<branch-name>"
+        - "docker tag <artifactory-image>:<branch-name> hermes:debug"
+        - "docker save hermes:debug -o hermes.tar"
+      copy_to_smsp: "scp hermes.tar nutanix@<smsp-ip>:~/hermes.tar"
+      load: >-
+        mspctl cluster ssh flow --cmd
+        "sudo nerdctl --namespace k8s.io load -i /home/nutanix/hermes.tar"
+      tag: >-
+        mspctl cluster ssh flow --cmd
+        "sudo nerdctl --namespace k8s.io tag hermes:debug ${REG}/nutanix/atlas-hermes:debug"
+      push: >-
+        mspctl cluster ssh flow --cmd
+        "sudo nerdctl --namespace k8s.io push ${REG}/nutanix/atlas-hermes:debug"
+    update_image: >-
+      mspctl cluster ssh flow --cmd
+      "kubectl set image deployment/anc-hermes -n ntnx-flow
+      anc-hermes=${REG}/nutanix/atlas-hermes:debug
+      hermes-idf-init=${REG}/nutanix/atlas-hermes:debug"
+    rollout: >-
+      mspctl cluster ssh flow --cmd
+      "kubectl rollout status deployment/anc-hermes -n ntnx-flow"
+    verify: >-
+      mspctl cluster ssh flow --cmd
+      "kubectl get pods -n ntnx-flow
+      -l app.kubernetes.io/name=anc-hermes -o wide"
+    rollback_image: >-
+      mspctl cluster ssh flow --cmd
+      "kubectl set image deployment/anc-hermes -n ntnx-flow
+      anc-hermes=<original-image> hermes-idf-init=<original-image>"
+    rollback_revision: >-
+      mspctl cluster ssh flow --cmd
+      "kubectl rollout undo deployment/anc-hermes -n ntnx-flow"
+    notes:
+      - Update both anc-hermes and hermes-idf-init containers.
+      - Verify the image exists in the Flow registry before rollout.
+source: user-provided-runbook

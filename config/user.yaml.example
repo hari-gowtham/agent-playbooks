@@ -1,0 +1,36 @@
+# Copy to config/user.local.yaml (gitignored) for personal overrides.
+# PC credentials go in learnings/runtime/secrets.local.yaml (gitignored).
+
+user:
+  name: "your.name"
+  email: "your.name@company.com"
+
+workspace:
+  parent: "~/"
+  scratch: "~/agent-tmp"
+  playbooks: "~/agent-playbooks"
+
+pc:
+  # Optional per-user Prism Central SSH target (user@host). A target
+  # explicitly provided for a task takes precedence. If neither is
+  # set, the agent must ask. Never use a shared default PC IP.
+  ssh_target: ""
+
+jira:
+  # Ask/request access if MCP and CLI unavailable.
+  projects: []
+  prefer_mcp: true
+
+tools:
+  prefer_mcp: true
+  nudge_install_if_missing: true
+  expected_clis:
+    - gh
+    - git
+    - ssh
+    - curl
+
+safety:
+  never_commit_secrets: true
+  never_paste_tokens_or_customer_data: true
+  scratch_only: "~/agent-tmp"
