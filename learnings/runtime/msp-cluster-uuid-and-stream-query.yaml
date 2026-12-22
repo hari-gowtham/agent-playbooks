@@ -1,0 +1,21 @@
+name: msp-cluster-uuid-and-stream-query
+applies_when:
+  - component: flow-network-ingestion-service
+  - runtime: iz
+msp_cluster_uuid:
+  mounted_path: /etc/mspdeployedparams/config/cluster-uuid
+  authoritative_for: infrastructure zone UUID used by Flow
+  fallback_order:
+    - configured infrastructure_zone_uuid
+    - mounted mspdeployedparams cluster-uuid
+    - cluster entity infrastructure_zone_uuid in IDF
+idf_cluster_entity:
+  caveat: >-
+    On IZ, the local cluster entity can represent the Prism/PE cluster and
+    leave infrastructure_zone_uuid empty; it need not contain the IZ UUID.
+stream_query:
+  required_raw_column: _entity_id_
+  reason: >-
+    StreamQuery sorts by _entity_id_; IDF rejects the query unless that
+    column is selected along with the requested attributes.
+source: PR-123-patch-deploy-verification
