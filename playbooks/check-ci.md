@@ -5,7 +5,21 @@
 Trigger CI when needed, then track status from the build link on
 the CR/PR — do not invent a CI product.
 
-## Nugerrit CI trigger (required first step)
+## Inputs
+
+- `cr_or_pr_url` + `forge`/`branch` from `runs/<ISSUE>/state.yaml` (set by `forge-submit`)
+- `learnings/misc/nugerrit-ci-trigger.*` for Gerrit REST path/auth
+- CI/build link posted on the change (Jenkins / GitHub Checks)
+
+## Tools
+
+- Gerrit REST/MCP `POST /changes/<id>/revisions/current/review` with `{"message":"jenkins-make-it-so"}` (nugerrit only)
+- `gh pr view` / `gh pr checks` for GitHub; otherwise follow linked build system
+- `scripts/run_state.sh` to record `ci_url`
+
+## Nugerrit CI trigger (canonical owner)
+
+`check-ci` **owns** the `jenkins-make-it-so` trigger. `forge-submit` may have already posted it as a convenience in the push turn; this phase ensures it is posted exactly once per patch set if it hasn't been. Canonical flow:
 
 For **nugerrit** changes, CI is started by posting a change-level
 review comment whose body is exactly:
@@ -24,10 +38,8 @@ Do this via Gerrit REST (preferred) or MCP equivalent:
 Auth: nugerrit HTTP basic credentials from the Gerrit MCP config
 (never print tokens). See `learnings/misc/nugerrit-ci-trigger.*`.
 
-- Post on the current patch set after forge-submit (or whenever
-  CI must be (re)triggered).
-- Confirm the message appears on the change before waiting on
-  results.
+- At phase start, check if `jenkins-make-it-so` is already present for the current patch set; post only if missing.
+- After posting, confirm the message appears on the change before waiting on results.
 - GitHub PRs: use the repo’s normal check trigger (`gh` / UI);
   do **not** post `jenkins-make-it-so` there.
 

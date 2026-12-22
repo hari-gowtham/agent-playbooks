@@ -5,11 +5,22 @@
 Review someone else's nugerrit CR. Get better over time by learning
 from every comment pattern.
 
+## Inputs
+
+- Gerrit change ID/URL (from user or current checkout)
+- `learnings/review/comments-catalog.yaml` + `.md` + any `learnings/review/*.md` norms
+
+## Tools
+
+- Gerrit MCP `get_change_details`, `get_file_diff`, `list_change_comments` (preferred) or Gerrit REST / `gh`-style CLI fallback
+- `scripts/append_review_learning.sh` / `scripts/commit_learning.sh` for catalog write-back
+- `git log` / local diff for verification reference when workspace matches the change
+
 ## Hard rules
 
 - Verify before voting.
 - Post comments / **+1 / +2** only after verification summary and
-  **yes/proceed**.
+  **yes/proceed** (harness question tool or chat wait).
 - Before drafting: read `learnings/review/comments-catalog.*`.
 - After posting (or after a thorough review even if deferred):
   **append** new lessons to the catalog (mandatory when you saw
@@ -33,6 +44,13 @@ from every comment pattern.
    - Add a short bullet to `comments-catalog.md`
    - `source: reviewing_others`
    - Run `scripts/commit_learning.sh "chore(learnings): review patterns"`
+
+## Outputs
+
+- Verification summary + proposed vote (pre-ack)
+- Posted comments / vote (post-ack) or deferral note
+- Updated review catalog + commit result when applicable
+- Request **yes/proceed** before posting vote (harness question tool or chat wait)
 
 ## Done when
 

@@ -1,0 +1,27 @@
+name: runtime-inference-starter
+applies_when:
+  - phase: map-repo-runtime
+  - task: choose component/runtime for a Jira
+source: config/project-map.yaml runtime_inference_rules
+rules:
+  - when: "Jira mentions K8s, bastion, mspctl, ntnx-flow namespace, or salus/atlas/hermes on SMSP"
+    runtime: smsp_kratos
+    confidence: medium
+    learning: learnings/install/smsp-salus-atlas-hermes
+  - when: "Jira mentions PC IP/VM, Flow service on PC, do_flow, or direct file replace on CMSP"
+    runtime: cmsp_pc
+    confidence: medium
+    learning: learnings/install/flow-do_flow
+  - when: "Jira mentions IZ0 (Flow Central) or IZ Flow with NATS/flow_nats_config, and IDF/K8s context"
+    runtime: iz0_flow_central
+    confidence: medium
+    learning: learnings/runtime/k8s-bastion
+  - when: "Jira mentions Flow Container Security / CNI type"
+    component: flow_container_security
+    runtime: cmsp_pc
+    confidence: low
+    learning: learnings/runtime/k8s-bastion
+notes:
+  - Starter set is intentionally small; the agent must still ask when Jira context is ambiguous.
+  - After each successful runtime resolution, append a new non-secret rule here AND in config/project-map.yaml.
+  - Never add a shared default PC IP; PC target comes from Jira/user-provided target or pc.ssh_target in config/user.local.yaml.

@@ -13,10 +13,16 @@ anyway.
 
 ## Inputs
 
-- Diff from implement-ut (files changed)
+- Diff from implement-ut (files changed) + run state `workspace`/`worktree_path`/`branch`
 - `learnings/review/comments-catalog.yaml` + `.md`
 - Any `learnings/review/*.md` norms
 - Mapped repo / coding standards from workspace rules
+
+## Tools
+
+- `git diff` / `git diff origin/<base_branch>` in `workspace` for the change under review
+- `scripts/commit_learning.sh` for catalog write-back after new patterns
+- Subagent `self-code-review` when available (same Inputs/Tools contract)
 
 ## Hard rules
 

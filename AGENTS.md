@@ -23,17 +23,17 @@ You are running the portable bug-work system in
    missing, nudge and offer install via `seeds/mcp-*-setup/`.
 4. Read `playbooks/orchestrate-bug.md` and follow it.
 5. Create or load `runs/<ISSUE-KEY>/state.yaml` via
-   `scripts/run_state.sh`; try isolated `git worktree` at
+   `scripts/run_state.sh init <ISSUE>` and validate it (`scripts/run_state.sh validate <ISSUE>`; repair with `repair` on drift); try isolated `git worktree` at
    `~/tmp/<ISSUE>` when available (see `playbooks/create-worktree.md`
    and `playbooks/map-repo-runtime.md:8`) — fall back to primary
-   checkout only if worktree unsupported, with a note.
-6. After each phase: summarize and **wait for yes/proceed via `question` tool** — call `question` with `yes/proceed` option and do NOT continue until user answers. No silent auto-continue.
-7. If anything is unclear: **ask immediately via `question` tool**.
+   checkout only if worktree unsupported, with a note. Worktree creation is owned by `map-repo-runtime`/`create-worktree`; later phases only retry if `worktree_path` is still empty.
+6. After each phase: summarize and **wait for yes/proceed** — ask explicitly and block until user answers. Use your harness's question tool when available (OpenCode: `question`, Claude: `AskQuestion`, Cursor: chat ask) — otherwise wait for free-text `yes`/`proceed` in chat. Never invent a tool name. No silent auto-continue.
+7. If anything is unclear: **ask immediately** (same harness question/chat mechanism).
 8. At work planning, repro planning, implementation, and review
    comment addressal: follow `playbooks/decision-briefing.md`
    (gist of what exists, how we would change it, options). Use
    Confluence/Jira/code for context; ask the user if missing.
-9. Before install/patch/unknown build: read `learnings/`.
+9. Before install/patch/unknown build: read `learnings/` via `learnings/INDEX.md` and the matching `applies_when` entry (check `learnings/install/*`, `learnings/runtime/*`, `learnings/build/*`); if no entry fits, discover with user then write a new YAML+md with `applies_when`.
 10. After successful new discovery: write learning YAML+md and run
     `scripts/commit_learning.sh` (never commit secrets).
 11. Temporary files, helper scripts, and downloads live in the
@@ -96,9 +96,7 @@ symptom after a fix → inform user and continue.
 ## PC deployment
 
 For PC changes, prefer direct replacement of changed runtime files
-when safe, after backing up the originals under `~/backup` on the PC.
-Fall back to build + install only when direct replacement is not
-applicable or fails. Follow `playbooks/patch-deploy.md`.
+when safe, **after** confirming the PC target (Jira/user → `pc.ssh_target` in `config/user.local.yaml` → ask; never from secrets alone) and **after** creating a timestamped backup under `~/backup/<ISSUE>/<timestamp>/` on the PC. Verify the backup before replacing. If SSH reports a host-key change, stop and ask (do not silently bypass). Fall back to build + install only when direct replacement is not applicable or fails. Follow `playbooks/patch-deploy.md`.
 
 ## Review tasks
 

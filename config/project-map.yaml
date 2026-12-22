@@ -104,11 +104,30 @@ components:
     local_path: ~/flow-network-ingestion-service
     forge: github
 
-# Empty on purpose — ask until learnings accumulate.
-runtime_inference_rules: []
+# Starter heuristics — ask when Jira/context is still ambiguous;
+# after each successful runtime resolution, append a non-secret rule
+# here and in learnings/runtime/runtime-inference.* (never add a shared PC IP).
+runtime_inference_rules:
+  - when: "Jira mentions K8s, bastion, mspctl, ntnx-flow namespace, or salus/atlas/hermes on SMSP"
+    runtime: smsp_kratos
+    confidence: medium
+    learning: learnings/install/smsp-salus-atlas-hermes
+  - when: "Jira mentions PC IP/VM, Flow service on PC, do_flow, or direct file replace on CMSP"
+    runtime: cmsp_pc
+    confidence: medium
+    learning: learnings/install/flow-do_flow
+  - when: "Jira mentions IZ0 (Flow Central) or IZ Flow with NATS/flow_nats_config, and IDF/K8s context"
+    runtime: iz0_flow_central
+    confidence: medium
+    learning: learnings/runtime/k8s-bastion
+  - when: "Jira mentions Flow Container Security / CNI type"
+    component: flow_container_security
+    runtime: cmsp_pc
+    confidence: low
+    learning: learnings/runtime/k8s-bastion
 
-# Empty on purpose — use the task target or per-user pc.ssh_target
-# from config/user.local.yaml, or ask. Never add a shared default PC IP.
+# No shared default PC IP — use per-task Jira/user PC target,
+# then pc.ssh_target from config/user.local.yaml, then ask.
 default_ssh_targets: {}
 
 symptom_heuristics:

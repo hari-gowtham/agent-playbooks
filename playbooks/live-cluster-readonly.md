@@ -34,8 +34,9 @@ collect logs/status needed to debug — before mutating anything.
    user; store only in gitignored secrets if reused).
 3. Load secrets only from gitignored files **after** user confirms
    which entry to use, or accept one-time credentials for this run
-   (do not commit them).
+   (do not commit them). **Never pick a PC/cluster target from secrets alone** — confirm the Jira/user-provided host first, then match it to a secrets entry; ask if they differ.
 4. Confirm connectivity (e.g. `ssh … 'hostname; uptime'`).
+   - If SSH fails with **host-key change** (`REMOTE HOST IDENTIFICATION HAS CHANGED`): **stop and ask** — show the error and fingerprint mismatch, ask whether to `ssh-keygen -R <host>` and retry, or abort. Do not silently pass `-o StrictHostKeyChecking=no`.
 5. On bastion: locate kubeconfig (often under the login user's home
    or a standard path the user points to), then use `kubectl` with
    that config. Do not assume kubeconfig is on the PC itself.

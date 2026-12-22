@@ -9,8 +9,8 @@ User provides a Jira id or asks to work a bug
 
 - One phase at a time.
 - After each phase: status (done / concluded / next) → wait for
-  **yes/proceed via `question` tool** — call `question` with `yes/proceed` option and do NOT continue until user answers. No silent auto-continue.
-- Ask immediately when blocked via `question` tool; never guess.
+  **yes/proceed** — ask explicitly and block until user answers. Use your harness's question tool when available (OpenCode: `question`, Claude: `AskQuestion`, Cursor: chat ask) — otherwise wait for free-text `yes`/`proceed` in chat. Never invent a tool name. No silent auto-continue.
+- Ask immediately when blocked (same harness question/chat mechanism); never guess.
 - Persist state in `runs/<ISSUE>/` via `scripts/run_state.sh`.
 - Scratch/temp files/scripts/downloads only in the bug worktree's
   `.agent-tmp/<ISSUE>/` (`scratch_dir` in run state). Set

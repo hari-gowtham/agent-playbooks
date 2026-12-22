@@ -37,8 +37,21 @@ Each learning should have a pair when possible:
 
 Examples:
 
-- `install/flow-master-smsp_kratos.yaml`
-- `build/ntnx-api-flow.yaml`
+- `install/flow-do_flow.yaml` (PC CMSP Flow/Atlas direct-replace + do_flow fallback)
+- `install/smsp-salus-atlas-hermes.yaml` (SMSP K8s patch runbook)
+- `install/adonis-pc.yaml` (Adonis build + deploy)
+- `build/flow-style.yaml` (Flow-style `xgear make` / `xgear make test`)
 - `misc/ahv-wb-tool.yaml` (AHV + network-stats use `wb`)
+- `runtime/k8s-bastion.yaml` (bastion + kubeconfig for K8s runtimes)
 - `runtime/ssh-targets.yaml` (hosts/users only; passwords in secrets)
 - `review/comments-catalog.yaml` (append patterns; bump seen_count)
+
+## Lookup (before install/patch/unknown build)
+
+1. Check this README table and the index in `learnings/INDEX.md` (or `learnings/*/INDEX.md` when present).
+2. Then read the matching file: `install/<repo>-<runtime>`, `runtime/<topic>`, `build/<repo>`.
+3. Every learning MUST declare `applies_when` (or `name` + `applies_when`) so the agent can test whether it fits the task. If no entry covers your runtime/repo, discover with the user, then **write a new learning** with that `applies_when` before closing.
+
+## Runtime inference
+
+`config/project-map.yaml: runtime_inference_rules` starts with a minimal starter set (see `learnings/runtime/runtime-inference.*` for the human-readable version). It is NOT empty by design — the starter guides the agent to ask only when the Jira/context is still ambiguous. After each successful run that resolves an ambiguous runtime, append a new non-secret heuristic to both that config and its learning file.

@@ -13,6 +13,17 @@ clean up local artifacts.
   config/docs/ops only
 - User agrees no implement / patch / verify / forge is needed
 
+## Inputs
+
+- RCA / triage conclusion + Jira context that the issue is setup/not-a-bug
+- Run state `phase`/`status` for the no-code close
+
+## Tools
+
+- Jira MCP/CLI for comment + transition to Done
+- `playbooks/unblock-cluster.md` if leftover blockers remain
+- `playbooks/cleanup-local.md` (owns terminal worktree/branch/scratch removal) + `scripts/run_state.sh`
+
 ## Steps
 
 1. State clearly: **setup / not-a-bug / no code change needed** and

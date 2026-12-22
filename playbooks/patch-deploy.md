@@ -41,7 +41,10 @@ files directly.
    - SMSP/IZ variants not covered by a learning: discover the K8s
      patch/install with the user; do not assume the PC `do_flow`
      script applies
-4. Confirm target host before any remote copy, install, or restart.
+4. Confirm target host before any remote copy, install, or restart:
+    - Resolve PC target in priority order: **Jira/user-provided target → user confirmation → `pc.ssh_target` from `config/user.local.yaml` → ask**. Never pick from secrets alone without confirming this is the intended target for *this* task.
+    - Echo the resolved `ssh_target` (host + user) and wait for explicit user yes/proceed before the first SSH/SCP/install/restart. This prevents patching the wrong PC when multiple PCs are in history.
+    - If SSH reports a **host-key change** (`REMOTE HOST IDENTIFICATION HAS CHANGED`, `Host key verification failed`, or `known_hosts` mismatch): **stop, do not use `-o StrictHostKeyChecking=no` to bypass silently**. Show the error, the expected vs actual host fingerprint/line, and ask the user whether to clear the old key (`ssh-keygen -R <host>`) and retry, or abort. Record the decision. See `scripts/{scp_pc.sh,restart_pc.sh}` which already disable host-key checking — surface the underlying mismatch instead of ignoring it.
 5. For **direct file replacement**:
    - Resolve every repo-file → PC-target-file mapping; do not guess.
    - Before replacing anything, create

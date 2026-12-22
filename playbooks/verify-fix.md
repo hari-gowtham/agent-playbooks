@@ -38,4 +38,4 @@ the repro gap was explicitly accepted) — but note the gap.
 
 ## Done when
 
-User accepts verification outcome (preferably green end-to-end; RCA-based green is acceptable when end-to-end is impractical and the RCA + repro evidence or accepted gap is documented). Request **yes/proceed via `question` tool** to forge-submit.
+User accepts verification outcome (preferably green end-to-end; RCA-based green is acceptable when end-to-end is impractical and the RCA + repro evidence or accepted gap is documented). Request **yes/proceed** (harness question tool or chat wait) to forge-submit.

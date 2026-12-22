@@ -34,14 +34,14 @@ unless the user explicitly overrides **after** seeing the failure.
    `learnings/misc/ahv-wb-tool.*` and implement via `wb`
    work branches / submodule checkout. Record `worktree_path` /
    `wb_work_name` in run state when created.
-   Verify isolated worktree if available (do not dirty primary):
-   - Read `runs/<ISSUE>/state.yaml` (`workspace`, `worktree_path`,
-     `scratch_dir`).
-   - If `worktree_path` is empty and repo supports `git worktree`:
-     **try** to create it now (see `playbooks/create-worktree.md` or
-     `map-repo-runtime.md:8`); on success update state and continue
-     in the worktree, on failure ask user and fall back to primary
-     with a note.
+   Verify isolated worktree if available (do not dirty primary) — worktree is canonically owned by `map-repo-runtime`/`create-worktree`:
+    - Read `runs/<ISSUE>/state.yaml` (`workspace`, `worktree_path`,
+      `scratch_dir`).
+    - Only if `worktree_path` is empty and repo supports `git worktree`:
+      **try** to create it now (see `playbooks/create-worktree.md` or
+      `map-repo-runtime.md:8`); on success update state and continue
+      in the worktree, on failure ask user and fall back to primary
+      with a note. Do not recreate when `worktree_path` is already set.
 5. If no build learning fits: inspect Makefile/README/`pom.xml`,
    propose commands; after success write learning +
    `scripts/commit_learning.sh`.

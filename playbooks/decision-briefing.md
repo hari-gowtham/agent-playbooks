@@ -64,7 +64,7 @@ Explicit: which option to proceed with (or what info is still needed).
 
 ## Hard rules
 
-- Wait for the user's choice / **yes/proceed via `question` tool** before executing the
-  chosen path — call `question` with explicit options and do NOT continue until answered. No silent auto-continue.
+- Wait for the user's choice / **yes/proceed** before executing the
+  chosen path — ask explicitly and block until user answers. Use your harness's question tool when available (OpenCode: `question`, Claude: `AskQuestion`, Cursor: chat ask) — otherwise wait for free-text `yes`/`proceed` in chat. Never invent a tool name. No silent auto-continue.
 - No tokens or customer data in the briefing.
-- Prefer Confluence + code evidence over guesswork; ask via `question` tool when absent.
+- Prefer Confluence + code evidence over guesswork; ask immediately (same harness question/chat mechanism) when absent.

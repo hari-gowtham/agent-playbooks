@@ -5,11 +5,22 @@
 Update Jira only after verification (or no-code closeout); then run
 full local cleanup and clear run state when the task is terminal.
 
+## Inputs
+
+- Verified fix or no-code classification + `cr_or_pr_url`/`ci_url` from `runs/<ISSUE>/state.yaml`
+- Jira issue + user-agreed comment/transition draft
+
+## Tools
+
+- Jira MCP `jira_get_issue` / `jira_add_comment` / `jira_transition_issue` (preferred) or Jira REST/CLI fallback
+- `scripts/run_state.sh` for `status=done` → `clear` on terminal close
+- `playbooks/cleanup-local.md` for terminal cleanup (which owns worktree/branch removal)
+
 ## Hard rules
 
 - **Verify everything** before writing to Jira (for code fixes).
 - Show exact proposed comment/transitions/links → wait for
-  yes/proceed (phase gate).
+  yes/proceed (harness question tool or chat wait; phase gate).
 - Never paste tokens or customer data.
 - Terminal outcomes always run `cleanup-local.md`, which includes
   `cleanup-worktree.md`.

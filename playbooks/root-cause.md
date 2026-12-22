@@ -85,5 +85,5 @@ no-repro gap.
 User has selected the hypothesis to pursue (when multiple were
 plausible), accepted an RCA direction / classification, and approved
 the plan to test it via end-to-end repro (or agreed instrumentation for
-race/timing). Request **yes/proceed via `question` tool** to reproduce
+race/timing). Request **yes/proceed** (harness question tool or chat wait) to reproduce
 (or closeout-no-code).

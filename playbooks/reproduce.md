@@ -81,4 +81,4 @@ the RCA, return to `root-cause.md` and revise it.
 
 ## Done when
 
-Bug is reproduced **end-to-end** (or via agreed instrumentation for race/timing) and evidence confirms the RCA, or user explicitly accepts a logs-only/no-repro path with noted gap. A contradicting result loops back to root-cause. Request **yes/proceed via `question` tool** to unblock-cluster / implement-ut, or root-cause when the RCA needs revision.
+Bug is reproduced **end-to-end** (or via agreed instrumentation for race/timing) and evidence confirms the RCA, or user explicitly accepts a logs-only/no-repro path with noted gap. A contradicting result loops back to root-cause. Request **yes/proceed** (harness question tool or chat wait) to unblock-cluster / implement-ut, or root-cause when the RCA needs revision.

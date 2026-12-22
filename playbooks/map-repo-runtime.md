@@ -31,17 +31,16 @@ Map the bug to component, repo/branch, forge, workspace, and runtime.
    - for `ahv` / `ahv-nutanix-network-stats`: require `wb`
      (`learnings/misc/ahv-wb-tool.*`)
 4. Runtime (Flow/Atlas):
-   - `runtime_inference_rules` start empty → **ask** which runtime
-     (cmsp_pc / smsp_kratos / iz0_flow_central / iz_flow, etc.)
-   - After user answers, offer to save a non-secret learning for next
-     time (auto-commit after success).
+    - Check starter `runtime_inference_rules` in `config/project-map.yaml` + `learnings/runtime/runtime-inference.*` first; if they match, propose but still confirm with user.
+    - If no rule fits or Jira/context is still ambiguous → **ask** which runtime (cmsp_pc / smsp_kratos / iz0_flow_central / iz_flow, etc.).
+    - After user answers, offer to save a non-secret learning for next time (append to both config and `learnings/runtime/runtime-inference.*`; auto-commit after success).
 5. FCS: CNI type from Jira; if absent, **ask**.
 6. Default: one primary repo. If implementation may span repos,
    propose the list and confirm.
 7. Confirm the resolved workspace exists. If it is missing, re-run
    `setup.sh` to refresh `config/project-map.local.yaml`, then ask where
    the clone lives if discovery still cannot find it.
-8. Try isolated worktree (prefer, do not dirty primary checkout):
+8. Try isolated worktree — **canonical owner for worktree creation** is this phase (via `create-worktree.md`). Later phases (e.g. `implement-ut`) only retry if `worktree_path` is still empty. Prefer isolated worktree, do not dirty primary checkout:
    - For `ahv` / `ahv-nutanix-network-stats`: use `wb` workflow
      (`learnings/misc/ahv-wb-tool.*`): `wb create work/<ISSUE>` and
      record `wb_work_name`, `worktree_path`, and `scratch_dir`.
