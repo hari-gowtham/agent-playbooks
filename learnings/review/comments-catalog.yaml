@@ -3,7 +3,7 @@
 # Never store tokens, customer data, or full private diffs.
 
 version: 1
-updated_at: "2026-12-18T09:20:00Z"
+updated_at: "2026-12-22T04:50:08Z"
 patterns:
   - id: rollback-respect-mode-skip-apply
     theme: error_handling
@@ -182,3 +182,20 @@ patterns:
     source: addressing_own
     seen_count: 1
     last_seen_issue: ENG-995050
+  - id: idf-unevictable-index-justification
+    theme: performance
+    repos: [main]
+    summary: >
+      Small unevictable config entities already stay resident, so indexes
+      add write and memory cost without improving full-type reads. Require
+      a concrete query path and measured latency need.
+    example_comment: >
+      Why do we need indexes on an unevictable entity type when no elevated
+      latencies have been observed?
+    good_fix: >
+      Remove is_index_column/index_type from every attribute while keeping
+      nested-field mappings and PII settings. Verify consumers use
+      full-type watch/read paths before removing them.
+    source: addressing_own
+    seen_count: 1
+    last_seen_issue: ENG-995044

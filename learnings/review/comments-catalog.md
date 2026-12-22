@@ -149,3 +149,15 @@ this file and the YAML catalog and reuse prior lessons.
   backed by a dedicated gflag, while SMSP keeps visualization without
   publishing per-IZ config.
 - **Seen**: ENG-995050 (addressing_own)
+
+### idf-unevictable-index-justification (performance)
+
+- **Lesson**: Small unevictable config entities already stay resident, so
+  indexes add write and memory cost without making full-type reads more
+  reliable. Require a concrete query path and measured latency need.
+- **Example**: Why do we need indexes on an unevictable entity type when
+  no elevated latencies have been observed?
+- **Good fix**: Remove `is_index_column`/`index_type` from every attribute;
+  retain the nested-field mappings and PII settings. Verify current
+  consumers use full-type watch/read paths before removing them.
+- **Seen**: ENG-995044 (addressing_own)
